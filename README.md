@@ -3,7 +3,7 @@
 一款轻量的班级值日管理工具。把今日值日安排、实时天气、倒计日和时间，安静地放在屏幕顶部 —— 不打扰，却永远看得见。
 
 - 🌐 **官网**：[zr.xauven.top](https://zr.xauven.top/)
-- ⬇️ **下载**：官网 [下载页](https://zr.xauven.top/#download)
+- ⬇️ **下载**：官网 [下载页](https://zr.xauven.top/#download) · GitHub [Releases](https://github.com/xauven/DutyIsland/releases/latest)
 
 ## 功能特性
 

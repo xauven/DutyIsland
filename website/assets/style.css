@@ -149,6 +149,8 @@ section,header,footer{position:relative;z-index:1}
 .dl-list li{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--muted);padding:5px 0}
 .dl-list svg{color:#34d399;font-size:16px;flex-shrink:0}
 .dl-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:14px 0;border-top:1px solid var(--card-border);margin-bottom:16px}
+.dl-alt{display:block;text-align:center;font-size:12.5px;color:var(--muted);margin-top:12px;transition:color .2s}
+.dl-alt:hover{color:var(--blue-2)}
 .dl-note{max-width:860px;margin:24px auto 0;display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);background:rgba(91,141,239,.06);border:1px solid rgba(91,141,239,.16);border-radius:12px;padding:14px 18px}
 .dl-note svg{color:var(--blue-2);font-size:18px;flex-shrink:0}
 .dl-note strong{color:var(--text)}
