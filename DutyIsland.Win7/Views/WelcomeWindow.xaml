@@ -1,0 +1,201 @@
+<Window x:Class="DutyIsland.Views.WelcomeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="欢迎使用 DutyIsland" Height="560" Width="760"
+        WindowStartupLocation="CenterScreen" Background="#1C1C1E"
+        ResizeMode="NoResize">
+
+    <Window.Resources>
+        <Style x:Key="WTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#F5F5F7" />
+        </Style>
+        <Style x:Key="WSub" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#A1A1A6" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="22" />
+        </Style>
+        <Style x:Key="WLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#F5F5F7" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="WInput" TargetType="TextBox">
+            <Setter Property="Background" Value="#2C2C2E" />
+            <Setter Property="Foreground" Value="#F5F5F7" />
+            <Setter Property="CaretBrush" Value="#5B8DEF" />
+            <Setter Property="BorderBrush" Value="#3A3A3C" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Padding" Value="12,3" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                          VerticalScrollBarVisibility="Hidden"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#5B8DEF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="WCheck" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#F5F5F7" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border x:Name="Box" Width="18" Height="18" CornerRadius="4"
+                                    Background="#2C2C2E" BorderBrush="#5A5A5E" BorderThickness="1.5"
+                                    Margin="0,0,10,0">
+                                <Path x:Name="Tick" Data="M 2 7 L 6 11 L 13 3" Stroke="White"
+                                      StrokeThickness="2" StrokeLineJoin="Round" Visibility="Collapsed" />
+                            </Border>
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="#5B8DEF" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="#5B8DEF" />
+                                <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="WButton" TargetType="Button">
+            <Setter Property="Background" Value="#5B8DEF" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="MinWidth" Value="100" />
+            <Setter Property="Padding" Value="20,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#6E9CF5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶部蓝色标题栏 -->
+        <Border Grid.Row="0" Height="60" Background="#5B8DEF" Padding="30,0">
+            <Grid>
+                <TextBlock Text="欢迎使用 DutyIsland" FontSize="17" Foreground="White"
+                           FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock x:Name="StepIndicator" Text="第 1 步 / 共 4 步" FontSize="12"
+                           Foreground="#DCE6FF" HorizontalAlignment="Right" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- 内容区 -->
+        <Grid Grid.Row="1" Margin="40,30">
+
+            <!-- 第1步：欢迎 -->
+            <StackPanel x:Name="Step1" VerticalAlignment="Center">
+                <TextBlock Text="👋" FontSize="52" HorizontalAlignment="Center" Margin="0,0,0,16" />
+                <TextBlock Text="欢迎使用班级值日灵动岛" Style="{StaticResource WTitle}"
+                           HorizontalAlignment="Center" Margin="0,0,0,16" />
+                <TextBlock Style="{StaticResource WSub}" HorizontalAlignment="Center" TextAlignment="Center"
+                           Text="欢迎使用 DutyIsland！&#x0a;它会在屏幕顶部显示一条灵动岛，实时展示今日值日安排、倒计时和天气。&#x0a;接下来用 3 个简单步骤完成设置，即可开始使用。" />
+            </StackPanel>
+
+            <!-- 第2步：班级信息 -->
+            <StackPanel x:Name="Step2" Visibility="Collapsed" VerticalAlignment="Center">
+                <TextBlock Text="🏫  班级信息" Style="{StaticResource WTitle}" Margin="0,0,0,8" />
+                <TextBlock Text="设置班级名称，值日生名单可在设置中随时修改。" Style="{StaticResource WSub}"
+                           Margin="0,0,0,24" />
+                <Grid Margin="0,0,0,18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="100" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="班级名称" Style="{StaticResource WLabel}" />
+                    <TextBox x:Name="ClassNameBox" Grid.Column="1" Style="{StaticResource WInput}" />
+                </Grid>
+                <TextBlock Text="💡 默认已为你准备好 16 位示例学生和 4 项值日任务，可在设置中替换成真实名单。"
+                           Style="{StaticResource WSub}" Foreground="#7E7E83" />
+            </StackPanel>
+
+            <!-- 第3步：天气定位 -->
+            <StackPanel x:Name="Step3" Visibility="Collapsed" VerticalAlignment="Center">
+                <TextBlock Text="🌤️  天气设置" Style="{StaticResource WTitle}" Margin="0,0,0,8" />
+                <TextBlock Text="选择天气获取方式。自动定位基于网络 IP，结果可能只是大致城市；如果不准，请手动填写城市。"
+                           Style="{StaticResource WSub}" Margin="0,0,0,24" />
+                <CheckBox x:Name="AutoLocateCheck" Content="自动定位（通过 IP 获取当前城市）"
+                          Style="{StaticResource WCheck}" IsChecked="True" Margin="0,0,0,18" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="100" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="手动城市" Style="{StaticResource WLabel}" />
+                    <TextBox x:Name="CityBox" Grid.Column="1" Style="{StaticResource WInput}"
+                             IsEnabled="False" />
+                </Grid>
+                <TextBlock Text="• 自动定位按 IP 粗略定位（可能不准），关掉自动定位可手动填城市。"
+                           Style="{StaticResource WSub}" Foreground="#7E7E83" Margin="100,10,0,0" />
+            </StackPanel>
+
+            <!-- 第4步：完成 -->
+            <StackPanel x:Name="Step4" Visibility="Collapsed" VerticalAlignment="Center">
+                <TextBlock Text="🎉" FontSize="52" HorizontalAlignment="Center" Margin="0,0,0,16" />
+                <TextBlock Text="设置完成！" Style="{StaticResource WTitle}" HorizontalAlignment="Center"
+                           Margin="0,0,0,16" />
+                <TextBlock Style="{StaticResource WSub}" HorizontalAlignment="Center" TextAlignment="Center"
+                           Text="灵动岛已显示在屏幕顶部。&#x0a;右键点击系统托盘图标可以打开设置、查看今日值日或退出。&#x0a;祝使用愉快！" />
+            </StackPanel>
+        </Grid>
+
+        <!-- 底部按钮 -->
+        <Border Grid.Row="2" Height="76" Background="#171719" Padding="40,0">
+            <Grid>
+                <Button x:Name="BackBtn" Content="上一步" Background="#3A3A3C"
+                        Style="{StaticResource WButton}" HorizontalAlignment="Left"
+                        Click="Back_Click" Visibility="Collapsed" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="SkipBtn" Content="跳过" Background="Transparent" Foreground="#A1A1A6"
+                            Style="{StaticResource WButton}" Click="Skip_Click" Margin="0,0,12,0" />
+                    <Button x:Name="NextBtn" Content="下一步" Style="{StaticResource WButton}"
+                            Click="Next_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
