@@ -46,6 +46,9 @@ section,header,footer{position:relative;z-index:1}
 .nav-links a:hover{color:var(--text)}
 .nav-links a::after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:2px;background:var(--blue);transition:width .25s}
 .nav-links a:hover::after{width:100%}
+.nav-github{color:var(--muted);display:grid;place-items:center;width:34px;height:34px;border-radius:9px;transition:color .2s,background .2s}
+.nav-github:hover{color:var(--text);background:var(--card)}
+.nav-github svg{width:19px;height:19px}
 .nav-toggle{display:none;background:none;border:0;cursor:pointer;width:28px;height:24px;flex-direction:column;justify-content:center;gap:5px;margin-left:auto}
 .nav-toggle span{display:block;height:2px;background:var(--text);border-radius:2px}
 
@@ -173,6 +176,21 @@ section,header,footer{position:relative;z-index:1}
 .faq-list details[open] summary span::after{transform:rotate(90deg)}
 .faq-list details p{color:var(--muted);font-size:14px;padding-top:12px;line-height:1.8}
 
+/* GitHub 开源 */
+.gh-section{padding-top:20px}
+.gh-card{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:26px;background:linear-gradient(135deg,rgba(91,141,239,.1),rgba(139,124,246,.06));border:1px solid var(--card-border);border-radius:20px;padding:32px 36px;transition:border-color .25s}
+.gh-card:hover{border-color:rgba(91,141,239,.4)}
+.gh-mark{width:64px;height:64px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--card-border);display:grid;place-items:center;flex-shrink:0}
+.gh-mark svg{width:36px;height:36px;color:var(--text)}
+.gh-info{flex:1;min-width:0}
+.gh-info .eyebrow{margin-bottom:6px}
+.gh-info h2{font-size:26px;margin-bottom:6px}
+.gh-info>p{color:var(--muted);font-size:14px;margin-bottom:12px}
+.gh-stats{display:flex;gap:18px;align-items:center;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.gh-stats b{color:var(--text)}
+.gh-repo{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:rgba(255,255,255,.06);padding:3px 10px;border-radius:6px}
+.gh-btn{flex-shrink:0;white-space:nowrap}
+
 /* 页脚 */
 .footer{border-top:1px solid var(--card-border);padding:40px 0 30px;margin-top:40px}
 .footer-inner{text-align:center}
@@ -212,6 +230,8 @@ section,header,footer{position:relative;z-index:1}
   .showcase-stage{height:170px}
   .hero-meta{gap:12px}
   .nav-inner{gap:12px}
+  .gh-card{flex-direction:column;text-align:center;padding:26px 20px}
+  .gh-stats{justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}

@@ -85,6 +85,18 @@
     })
     .catch(function () { /* 拉取失败时保留静态兜底内容 */ });
 
+  // GitHub 仓库 star / fork 数据
+  fetch('https://api.github.com/repos/xauven/DutyIsland')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d) return;
+      var s = document.getElementById('ghStars');
+      var f = document.getElementById('ghForks');
+      if (s) s.textContent = d.stargazers_count != null ? d.stargazers_count : '—';
+      if (f) f.textContent = d.forks_count != null ? d.forks_count : '—';
+    })
+    .catch(function () { /* 拉取失败时保留 — */ });
+
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
