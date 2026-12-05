@@ -4,7 +4,6 @@
 
 - 🌐 **官网**：[zr.xauven.top](https://zr.xauven.top/)
 - ⬇️ **下载**：官网 [下载页](https://zr.xauven.top/#download)
-- 📢 **更新中心**：[zrht.xauven.top](https://zrht.xauven.top/)
 
 ## 功能特性
 
