@@ -418,7 +418,7 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="⚙" FontSize="18" Foreground="White" Margin="0,0,10,0" />
                     <TextBlock Text="应用设置" FontSize="17" Foreground="White" FontWeight="SemiBold" />
-                    <TextBlock Text="v1.0.0" FontSize="11" Foreground="#DCE6FF" Margin="10,3,0,0" />
+                    <TextBlock Text="v1.0.6" FontSize="11" Foreground="#DCE6FF" Margin="10,3,0,0" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <TextBlock x:Name="SaveTip" Text="✓ 已保存" FontSize="12" Foreground="White"
@@ -481,6 +481,15 @@
                                 <TextBox Grid.Column="1" Text="{Binding ClassName, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource InputBox}" />
                             </Grid>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <CheckBox Content="开机自动启动 DutyIsland"
+                                          IsChecked="{Binding AutoStartEnabled}"
+                                          Style="{StaticResource DarkCheck}" />
+                                <TextBlock Text="开启后登录 Windows 时自动运行；便携版与安装包版都可用。"
+                                           Style="{StaticResource HintText}" Margin="26,6,0,0" />
+                            </StackPanel>
                         </Border>
                         <TextBlock Text="💡 所有设置修改后即时自动保存并生效，无需手动保存。"
                                    Style="{StaticResource HintText}" />

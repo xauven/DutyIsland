@@ -1,7 +1,7 @@
 ; DutyIsland 中文安装包脚本 (Inno Setup 7)
 #define MyAppName "DutyIsland"
 #define MyAppNameCN "班级值日灵动岛"
-#define MyAppVersion "1.0.5"
+#define MyAppVersion "1.0.6"
 #define MyAppPublisher "小昊Xauven"
 #define MyAppURL "https://zr.xauven.top"
 #define MyAppExeName "DutyIsland.exe"
@@ -21,7 +21,7 @@ DefaultGroupName={#MyAppNameCN}
 AllowNoIcons=yes
 LicenseFile=
 OutputDir=D:\item\zr\dist
-OutputBaseFilename=DutyIsland-1.0.5-Setup-zh-CN
+OutputBaseFilename=DutyIsland-1.0.6-Setup-zh-CN
 SetupIconFile=D:\item\zr\DutyIsland\AppIcon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppNameCN} {#MyAppVersion}

@@ -39,6 +39,7 @@ public class SettingsViewModel : INotifyPropertyChanged
     private string _reminderTime = string.Empty;
     private int _reminderDuration;
     private bool _animationsEnabled;
+    private bool _autoStartEnabled;
 
     public SettingsViewModel(ConfigService config, WeatherService? weather = null)
     {
@@ -80,6 +81,8 @@ public class SettingsViewModel : INotifyPropertyChanged
         ReminderTime = cfg.ReminderTime;
         ReminderDuration = cfg.ReminderDuration;
         AnimationsEnabled = cfg.AnimationsEnabled;
+        // 开机自启状态以注册表为准（便携版/安装包版通用）
+        AutoStartEnabled = StartupService.IsEnabled();
 
         foreach (var s in cfg.Students)
             Students.Add(s);
@@ -232,6 +235,17 @@ public class SettingsViewModel : INotifyPropertyChanged
     {
         get => _animationsEnabled;
         set { if (Set(ref _animationsEnabled, value)) AutoSave(); }
+    }
+
+    /// <summary>开机自启：直接同步到注册表，不写入 config，便携版也可用</summary>
+    public bool AutoStartEnabled
+    {
+        get => _autoStartEnabled;
+        set
+        {
+            if (Set(ref _autoStartEnabled, value) && !_suppressAutoSave)
+                StartupService.SetEnabled(value);
+        }
     }
 
     public bool UseGroups
