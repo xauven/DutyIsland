@@ -29,6 +29,7 @@ public partial class SettingsWindow : Window
 
         PageBasic.Visibility = target == PageBasic ? Visibility.Visible : Visibility.Collapsed;
         PageStudents.Visibility = target == PageStudents ? Visibility.Visible : Visibility.Collapsed;
+        PageGroups.Visibility = target == PageGroups ? Visibility.Visible : Visibility.Collapsed;
         PageTasks.Visibility = target == PageTasks ? Visibility.Visible : Visibility.Collapsed;
         PageRotation.Visibility = target == PageRotation ? Visibility.Visible : Visibility.Collapsed;
         PageComponents.Visibility = target == PageComponents ? Visibility.Visible : Visibility.Collapsed;
@@ -51,6 +52,7 @@ public partial class SettingsWindow : Window
 
     private void Nav_Basic(object sender, RoutedEventArgs e) => ShowPage(PageBasic);
     private void Nav_Students(object sender, RoutedEventArgs e) => ShowPage(PageStudents);
+    private void Nav_Groups(object sender, RoutedEventArgs e) => ShowPage(PageGroups);
     private void Nav_Tasks(object sender, RoutedEventArgs e) => ShowPage(PageTasks);
     private void Nav_Rotation(object sender, RoutedEventArgs e) => ShowPage(PageRotation);
     private void Nav_Components(object sender, RoutedEventArgs e) => ShowPage(PageComponents);

@@ -102,7 +102,7 @@ public partial class App : Application
     {
         _trayIcon = new NotifyIcon
         {
-            Icon = CreateTrayIcon(),
+            Icon = LoadAppIcon(),
             Text = "班级值日 · DutyIsland",
             Visible = true
         };
@@ -302,8 +302,16 @@ public partial class App : Application
         base.OnExit(e);
     }
 
-    private static System.Drawing.Icon CreateTrayIcon()
+private static System.Drawing.Icon LoadAppIcon()
     {
+        try
+        {
+            var path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "AppIcon.ico");
+            if (System.IO.File.Exists(path))
+                return new System.Drawing.Icon(path, 32, 32);
+        }
+        catch { }
+        // 兜底：程序化绘制
         using var bmp = new System.Drawing.Bitmap(32, 32);
         using var g = System.Drawing.Graphics.FromImage(bmp);
         g.Clear(System.Drawing.Color.Transparent);
@@ -313,9 +321,7 @@ public partial class App : Application
         using var pen = new System.Drawing.Pen(System.Drawing.Color.White, 3);
         g.DrawLines(pen, new[]
         {
-            new System.Drawing.Point(9, 17),
-            new System.Drawing.Point(14, 22),
-            new System.Drawing.Point(23, 11)
+            new System.Drawing.Point(9, 17), new System.Drawing.Point(14, 22), new System.Drawing.Point(23, 11)
         });
         return System.Drawing.Icon.FromHandle(bmp.GetHicon());
     }

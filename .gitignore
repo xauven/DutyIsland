@@ -31,3 +31,17 @@ site/files/
 # Python
 __pycache__/
 *.pyc
+
+# 宣传片生成脚本与临时产物
+promo/
+generate_*.py
+make_*.py
+make-*.py
+detect_beat.py
+draw-*.ps1
+video-texts.txt
+icon_src.svg
+render_icon.html
+patch_group*.py
+_test/
+dist/

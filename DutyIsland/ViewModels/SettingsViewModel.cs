@@ -22,6 +22,9 @@ public class SettingsViewModel : INotifyPropertyChanged
     private string _theme = "Dark";
     private string _accentColor = "#5B8DEF";
     private RotationMode _mode;
+    private bool _useGroups;
+    private string _newGroupName = string.Empty;
+    private string _newGroupMembers = string.Empty;
 
     // 新增配置字段
     private bool _showCountdown;
@@ -46,6 +49,7 @@ public class SettingsViewModel : INotifyPropertyChanged
 
         ClassName = cfg.ClassName;
         Mode = cfg.Mode;
+        _useGroups = cfg.UseGroups;
         StudentsPerDay = cfg.StudentsPerDay;
         StartDate = DateTime.TryParse(cfg.StartDate, out var sd) ? sd : DateTime.Today;
         SkipWeekend = cfg.SkipWeekend;
@@ -81,6 +85,8 @@ public class SettingsViewModel : INotifyPropertyChanged
             Students.Add(s);
         foreach (var t in cfg.Tasks)
             Tasks.Add(t);
+        foreach (var g in cfg.Groups)
+            Groups.Add(g);
 
         // 订阅列表项的属性变化，编辑任务名/学生名时也能自动保存
         Students.CollectionChanged += (_, e) =>
@@ -99,11 +105,22 @@ public class SettingsViewModel : INotifyPropertyChanged
                 foreach (INotifyPropertyChanged item in e.OldItems) item.PropertyChanged -= OnItemChanged;
             AutoSave();
         };
+        Groups.CollectionChanged += (_, e) =>
+        {
+            if (e.NewItems != null)
+                foreach (INotifyPropertyChanged item in e.NewItems) item.PropertyChanged += OnItemChanged;
+            if (e.OldItems != null)
+                foreach (INotifyPropertyChanged item in e.OldItems) item.PropertyChanged -= OnItemChanged;
+            AutoSave();
+        };
+        foreach (var g in Groups) g.PropertyChanged += OnItemChanged;
         foreach (var s in Students) s.PropertyChanged += OnItemChanged;
         foreach (var t in Tasks) t.PropertyChanged += OnItemChanged;
 
         AddStudentCommand = new RelayCommand(AddStudent);
         RemoveStudentCommand = new RelayCommand<Student>(RemoveStudent);
+        AddGroupCommand = new RelayCommand(AddGroup);
+        RemoveGroupCommand = new RelayCommand<DutyGroup>(RemoveGroup);
         AddTaskCommand = new RelayCommand(AddTask);
         RemoveTaskCommand = new RelayCommand<DutyTaskItem>(RemoveTask);
         SaveCommand = new RelayCommand(Save);
@@ -217,6 +234,23 @@ public class SettingsViewModel : INotifyPropertyChanged
         set { if (Set(ref _animationsEnabled, value)) AutoSave(); }
     }
 
+    public bool UseGroups
+    {
+        get => _useGroups;
+        set { if (Set(ref _useGroups, value)) AutoSave(); }
+    }
+    public string NewGroupName
+    {
+        get => _newGroupName;
+        set => Set(ref _newGroupName, value);
+    }
+    public string NewGroupMembers
+    {
+        get => _newGroupMembers;
+        set => Set(ref _newGroupMembers, value);
+    }
+    public ObservableCollection<DutyGroup> Groups { get; } = new();
+
     public string NewStudentName
     {
         get => _newStudentName;
@@ -226,6 +260,8 @@ public class SettingsViewModel : INotifyPropertyChanged
     public ObservableCollection<Student> Students { get; } = new();
     public ObservableCollection<DutyTaskItem> Tasks { get; } = new();
 
+    public ICommand AddGroupCommand { get; }
+    public ICommand RemoveGroupCommand { get; }
     public ICommand AddStudentCommand { get; }
     public ICommand RemoveStudentCommand { get; }
     public ICommand AddTaskCommand { get; }
@@ -249,6 +285,22 @@ public class SettingsViewModel : INotifyPropertyChanged
     {
         get => Theme == "Light" ? 1 : 0;
         set { var v = value == 1 ? "Light" : "Dark"; if (v != Theme) Theme = v; }
+    }
+
+    private void AddGroup()
+    {
+        var name = NewGroupName.Trim();
+        if (string.IsNullOrEmpty(name)) return;
+        var members = NewGroupMembers.Split(new[] { ',', '，', '、', ' ' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(m => m.Trim()).Where(m => m.Length > 0).ToList();
+        Groups.Add(new DutyGroup { Name = name, Members = members });
+        NewGroupName = string.Empty;
+        NewGroupMembers = string.Empty;
+    }
+
+    private void RemoveGroup(DutyGroup? g)
+    {
+        if (g != null) Groups.Remove(g);
     }
 
     private void AddStudent()
@@ -302,6 +354,8 @@ public class SettingsViewModel : INotifyPropertyChanged
         cfg.ReminderTime = ReminderTime;
         cfg.ReminderDuration = ReminderDuration;
         cfg.AnimationsEnabled = AnimationsEnabled;
+        cfg.UseGroups = UseGroups;
+        cfg.Groups = Groups.ToList();
         cfg.Students = Students.ToList();
         cfg.Tasks = Tasks.ToList();
         _config.Save();

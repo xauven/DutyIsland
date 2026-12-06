@@ -9,7 +9,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>DutyIsland</AssemblyName>
     <RootNamespace>DutyIsland</RootNamespace>
-    <ApplicationIcon></ApplicationIcon>
+    <ApplicationIcon>AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="AppIcon.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 
 </Project>

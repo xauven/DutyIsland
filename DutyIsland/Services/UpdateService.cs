@@ -56,7 +56,7 @@ public class UpdateInfo
 /// <summary>软件在线更新：检查、下载、校验、替换并重启</summary>
 public class UpdateService
 {
-    public const string CurrentVersion = "1.0.0";
+    public const string CurrentVersion = "1.0.5";
 
     // https 优先，证书或网络异常时自动降级到 http
     private static readonly string[] Hosts =

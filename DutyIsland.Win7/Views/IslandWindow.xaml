@@ -107,6 +107,14 @@
                 </StackPanel>
             </Border>
 
+            <!-- 值日小组徽章 -->
+            <Border CornerRadius="16" Padding="13,0" Height="34" VerticalAlignment="Center"
+                    Margin="0,0,6,0" Visibility="{Binding GroupVisibility}"
+                    Background="#3A4A72">
+                <TextBlock Text="{Binding GroupText}" FontSize="12.5" Foreground="#BFE0FF"
+                           VerticalAlignment="Center" FontWeight="SemiBold" />
+            </Border>
+
             <!-- 值日生列表 -->
             <ItemsControl ItemsSource="{Binding Cards}" ItemTemplate="{StaticResource DutyItemTemplate}"
                           VerticalAlignment="Center">

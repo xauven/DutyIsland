@@ -30,6 +30,24 @@ public class Student : INotifyPropertyChanged
         => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
 
+/// <summary>值日小组（分组值日功能）</summary>
+public class DutyGroup : INotifyPropertyChanged
+{
+    private string _name = string.Empty;
+    public string Name
+    {
+        get => _name;
+        set { if (_name != value) { _name = value; OnPropertyChanged(); } }
+    }
+    /// <summary>组成员姓名列表</summary>
+    public List<string> Members { get; set; } = new();
+    public bool Enabled { get; set; } = true;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+    private void OnPropertyChanged([CallerMemberName] string? name = null)
+        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+}
+
 public class DutyTaskItem : INotifyPropertyChanged
 {
     private string _name = string.Empty;
@@ -62,6 +80,11 @@ public class DutyConfig
 
     /// <summary>每天值日人数</summary>
     public int StudentsPerDay { get; set; } = 4;
+
+    /// <summary>是否启用分组值日（按小组轮换）</summary>
+    public bool UseGroups { get; set; } = false;
+    /// <summary>值日小组列表</summary>
+    public List<DutyGroup> Groups { get; set; } = new();
 
     /// <summary>轮换起算日期 yyyy-MM-dd</summary>
     public string StartDate { get; set; } = "2026-09-01";
@@ -133,4 +156,6 @@ public class DailyDuty
     public List<Student> Students { get; set; } = new();
     public bool IsManual { get; set; }
     public bool IsRestDay { get; set; }
+    /// <summary>值日小组名称（分组模式）</summary>
+    public string GroupName { get; set; } = string.Empty;
 }

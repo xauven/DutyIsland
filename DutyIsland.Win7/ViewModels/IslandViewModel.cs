@@ -20,6 +20,7 @@ public class IslandViewModel : INotifyPropertyChanged
     private string _dateShort = string.Empty;
     private string _weekText = string.Empty;
     private string _classText = string.Empty;
+    private string _groupText = string.Empty;
     private string _countdownText = string.Empty;
     private string _weatherText = string.Empty;
     private string _weatherStatus = string.Empty;
@@ -57,6 +58,7 @@ public class IslandViewModel : INotifyPropertyChanged
     public string DateShort { get => _dateShort; set => Set(ref _dateShort, value); }
     public string WeekText { get => _weekText; set => Set(ref _weekText, value); }
     public string ClassText { get => _classText; set => Set(ref _classText, value); }
+    public string GroupText { get => _groupText; set => Set(ref _groupText, value); }
     public string CountdownText { get => _countdownText; set => Set(ref _countdownText, value); }
     public string WeatherText { get => _weatherText; set => Set(ref _weatherText, value); }
     public string WeatherStatus { get => _weatherStatus; set => Set(ref _weatherStatus, value); }
@@ -65,10 +67,16 @@ public class IslandViewModel : INotifyPropertyChanged
         _config.Config.ShowCountdown ? Visibility.Visible : Visibility.Collapsed;
     public Visibility WeatherVisibility =>
         _config.Config.ShowWeather ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility GroupVisibility =>
+        !string.IsNullOrEmpty(_groupText) ? Visibility.Visible : Visibility.Collapsed;
 
     public void Refresh()
     {
         _classText = _config.Config.ClassName;
+        var dutyToday = _duty.GetDuty(DateTime.Today);
+        GroupText = _config.Config.UseGroups && !string.IsNullOrEmpty(dutyToday.GroupName)
+            ? $"👥 {dutyToday.GroupName}" : string.Empty;
+        OnPropertyChanged(nameof(GroupVisibility));
         RebuildCards();
         UpdateCountdown();
         UpdateWeather();

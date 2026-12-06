@@ -7,6 +7,7 @@
     <Window.Resources>
         <!-- 布尔反转转换器（自动定位开启时禁用手动城市输入框） -->
         <local:InverseBoolConverter x:Key="InverseBool" xmlns:local="clr-namespace:DutyIsland.Views" />
+        <local:MembersTextConverter x:Key="EmptyMembersConverter" xmlns:local="clr-namespace:DutyIsland.Views" />
 
         <!-- ============ 深色控件模板：解决系统默认白底黑字问题 ============ -->
 
@@ -446,6 +447,8 @@
                                  IsChecked="True" Click="Nav_Basic" />
                     <RadioButton Style="{StaticResource NavItem}" Content="值日生" Tag="👥" GroupName="Nav"
                                  Click="Nav_Students" />
+                    <RadioButton Style="{StaticResource NavItem}" Content="值日分组" Tag="👨‍👩‍👧" GroupName="Nav"
+                                 Click="Nav_Groups" />
                     <RadioButton Style="{StaticResource NavItem}" Content="任务" Tag="📋" GroupName="Nav"
                                  Click="Nav_Tasks" />
                     <RadioButton Style="{StaticResource NavItem}" Content="轮换规则" Tag="🔄" GroupName="Nav"
@@ -523,6 +526,59 @@
                         </Border>
                     </StackPanel>
 
+
+                    <!-- ===== 值日分组 ===== -->
+                    <StackPanel x:Name="PageGroups" Visibility="Collapsed">
+                        <TextBlock Text="值日分组" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="按小组整体轮换，一组值日一天；组名会显示在灵动岛上"
+                                   FontSize="12" Foreground="#A1A1A6" Margin="0,0,0,16" />
+                        <CheckBox Content="启用分组值日（按小组轮换，替代按个人轮换）"
+                                  IsChecked="{Binding UseGroups}" Style="{StaticResource DarkCheck}"
+                                  Margin="0,0,0,16" />
+                        <Border Style="{StaticResource Card}" Padding="16" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="添加小组" FontSize="13" Foreground="#F5F5F7" Margin="0,0,0,10" />
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding NewGroupName, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource InputBox}" ToolTip="小组名称，如：第一组" />
+                                    <Button Grid.Column="1" Content="＋ 添加组" Command="{Binding AddGroupCommand}"
+                                            Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" />
+                                </Grid>
+                                <TextBox Text="{Binding NewGroupMembers, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource InputBox}" ToolTip="成员姓名，用逗号、顿号或空格分隔" />
+                                <TextBlock Text="成员用逗号 / 顿号 / 空格分隔，例如：张三,李四,王五"
+                                           FontSize="11" Foreground="#8E8E93" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Padding="8" Height="330">
+                            <ListBox ItemsSource="{Binding Groups}" Style="{StaticResource DarkList}"
+                                     Padding="6" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="6,7">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="34" Height="34" CornerRadius="9" Background="#2B5FD6" Margin="0,0,12,0">
+                                                <TextBlock Text="👥" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontSize="13" Foreground="#F5F5F7" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Members, Converter={StaticResource EmptyMembersConverter}}"
+                                                           FontSize="11" Foreground="#A1A1A6" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Content="✕" Style="{StaticResource SmallButton}"
+                                                    Command="{Binding DataContext.RemoveGroupCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+                        <TextBlock Text="💡 启用后，值日按小组整体轮换；未启用时仍按个人名单轮换。"
+                                   Style="{StaticResource HintText}" />
+                    </StackPanel>
                     <!-- ===== 任务 ===== -->
                     <StackPanel x:Name="PageTasks" Visibility="Collapsed">
                         <TextBlock Text="任务" Style="{StaticResource SectionTitle}" />

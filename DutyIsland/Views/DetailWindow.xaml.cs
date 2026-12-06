@@ -22,6 +22,8 @@ public partial class DetailWindow : Window
         var today = DateTime.Today;
         DateText.Text = today.ToString("yyyy年M月d日 dddd", new System.Globalization.CultureInfo("zh-CN"));
         var dutyToday = _duty.GetDuty(today);
+        if (_config.Config.UseGroups && !string.IsNullOrEmpty(dutyToday.GroupName))
+            DateText.Text += $"  ·  {dutyToday.GroupName}";
         var cfg = _config.Config;
 
         // 值日生头像
