@@ -150,6 +150,14 @@ section,header,footer{position:relative;z-index:1}
 .dl-list svg{color:#34d399;font-size:16px;flex-shrink:0}
 .dl-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:14px 0;border-top:1px solid var(--card-border);margin-bottom:16px}
 .dl-alt{display:block;text-align:center;font-size:12.5px;color:var(--muted);margin-top:12px;transition:color .2s}
+.dl-choices{display:flex;flex-direction:column;gap:9px}
+.dl-choice{display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none}
+.dl-choice .ci{display:flex;flex-direction:column;align-items:flex-start;line-height:1.35}
+.dl-choice .ct{font-size:14px;font-weight:700}
+.dl-choice .cs{font-size:11px;opacity:.78;margin-top:2px;font-weight:400}
+.dl-choice .arrow{font-size:18px;flex-shrink:0}
+.dl-choice.btn-primary .cs,.dl-choice.btn-primary .ct{color:#fff}
+.tag-new{display:inline-block;background:rgba(255,255,255,.22);font-size:10px;padding:1px 7px;border-radius:999px;margin-left:4px;vertical-align:middle}
 .dl-alt:hover{color:var(--blue-2)}
 .dl-note{max-width:860px;margin:24px auto 0;display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);background:rgba(91,141,239,.06);border:1px solid rgba(91,141,239,.16);border-radius:12px;padding:14px 18px}
 .dl-note svg{color:var(--blue-2);font-size:18px;flex-shrink:0}

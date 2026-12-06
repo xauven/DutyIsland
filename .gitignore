@@ -40,6 +40,7 @@ make-*.py
 detect_beat.py
 fetch_*.py
 create_release.py
+add_release_asset.py
 draw-*.ps1
 video-texts.txt
 _cmsg.txt

@@ -61,8 +61,8 @@
       if (winSize) winSize.textContent = '约 ' + humanSize(latest.size || 0);
       if (winDate) winDate.textContent = fmtDate(latest.published_at);
 
-      // 更新按钮链接指向最新版本文件
-      var mainBtn = document.querySelector('.dl-featured .btn-primary');
+      // 更新便携版按钮链接指向最新版本文件（安装包为官网同域固定文件，无需动态更新）
+      var mainBtn = document.getElementById('winPortableBtn');
       if (mainBtn && latest.filename) {
         mainBtn.href = 'https://zrht.xauven.top/api/download?f=' + encodeURIComponent(latest.filename);
       }
