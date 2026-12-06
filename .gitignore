@@ -38,8 +38,11 @@ generate_*.py
 make_*.py
 make-*.py
 detect_beat.py
+fetch_*.py
+create_release.py
 draw-*.ps1
 video-texts.txt
+_cmsg.txt
 icon_src.svg
 render_icon.html
 patch_group*.py
