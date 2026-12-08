@@ -23,16 +23,19 @@ public partial class DetailWindow : Window
         if (_config.Config.UseGroups && !string.IsNullOrEmpty(dutyToday.GroupName))
             DateText.Text += $"  ·  {dutyToday.GroupName}";
 
+        var animatedCards = new List<Control>();
         foreach (var s in dutyToday.Students)
         {
-            StudentPanel.Children.Add(new Border
+            var card = new Border
             {
                 Background = new SolidColorBrush(Color.Parse("#2C2C2E")),
                 CornerRadius = new CornerRadius(12),
                 Padding = new Thickness(14, 8),
                 Margin = new Thickness(0, 0, 8, 8),
                 Child = new TextBlock { Text = s.Name, FontSize = 13, Foreground = Brushes.White }
-            });
+            };
+            StudentPanel.Children.Add(card);
+            animatedCards.Add(card);
         }
 
         var cfg = _config.Config;
@@ -51,19 +54,34 @@ public partial class DetailWindow : Window
             Grid.SetColumn(person, 2);
             grid.Children.Add(person);
 
-            TaskPanel.Children.Add(new Border
+            var card = new Border
             {
                 Background = new SolidColorBrush(Color.Parse("#2C2C2E")),
                 CornerRadius = new CornerRadius(14),
                 Padding = new Thickness(16, 12),
                 Child = grid
-            });
+            };
+            TaskPanel.Children.Add(card);
+            animatedCards.Add(card);
         }
 
         var tomorrow = _duty.GetDuty(today.AddDays(1));
         TomorrowText.Text = tomorrow.Students.Count > 0 && !tomorrow.IsRestDay
             ? string.Join("、", tomorrow.Students.Select(s => s.Name))
             : "明日休息";
+
+        for (var i = 0; i < animatedCards.Count; i++)
+        {
+            var card = animatedCards[i];
+            card.Opacity = 0;
+            var translate = new TranslateTransform { Y = 15 };
+            card.RenderTransform = translate;
+            UiAnim.Run(TimeSpan.FromMilliseconds(400), t =>
+            {
+                card.Opacity = t;
+                translate.Y = UiAnim.Lerp(15, 0, t);
+            }, UiAnim.Ease.CubicOut, i * 60);
+        }
     }
 
 }

@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -26,6 +27,14 @@ public partial class SettingsWindow : Window
     {
         for (var i = 0; i < _pages.Length; i++)
             _pages[i].IsVisible = i == index;
+
+        var page = _pages[index];
+        page.Opacity = 0;
+        UiAnim.Run(TimeSpan.FromMilliseconds(220), t =>
+        {
+            page.Opacity = t;
+            page.Margin = new Thickness(0, 12 * (1 - t), 0, 0);
+        }, UiAnim.Ease.CubicOut);
     }
 
     private void OnStudentKey(object? sender, KeyEventArgs e)

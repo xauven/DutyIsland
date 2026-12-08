@@ -41,6 +41,16 @@ public partial class WelcomeWindow : Window
         BackBtn.IsVisible = step > 1;
         SkipBtn.IsVisible = step < TotalSteps;
         NextBtn.Content = step == TotalSteps ? "完成" : "下一步";
+
+        var target = step switch
+        {
+            1 => Step1,
+            2 => Step2,
+            3 => Step3,
+            _ => Step4
+        };
+        target.Opacity = 0;
+        UiAnim.Run(TimeSpan.FromMilliseconds(250), t => target.Opacity = t, UiAnim.Ease.CubicOut);
     }
 
     private void Next_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)

@@ -18,6 +18,7 @@ public partial class App : Application
     private static TrayIcon? _trayIcon;
     private static SettingsWindow? _settingsWindow;
     private static DetailWindow? _detailWindow;
+    private static ReminderWindow? _reminderWindow;
     private static DispatcherTimer? _reminderTimer;
     private static DispatcherTimer? _weatherTimer;
     private static string _lastReminderDate = string.Empty;
@@ -136,10 +137,17 @@ public partial class App : Application
     public static void ShowReminder()
     {
         if (_configService == null || _dutyService == null) return;
+        if (_reminderWindow != null)
+        {
+            _reminderWindow.Activate();
+            return;
+        }
         var cfg = _configService.Config;
         var duty = _dutyService.GetDuty(DateTime.Today);
         var tasks = cfg.Tasks.Select(t => $"{t.Icon} {t.Name}").ToList();
         var reminder = new ReminderWindow(duty, tasks, cfg.ReminderDuration);
+        _reminderWindow = reminder;
+        reminder.Closed += (_, _) => _reminderWindow = null;
         reminder.Show();
     }
 
