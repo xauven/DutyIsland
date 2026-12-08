@@ -1,0 +1,240 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:DutyIsland.ViewModels"
+        xmlns:local="clr-namespace:DutyIsland.Views"
+        x:Class="DutyIsland.Views.SettingsWindow"
+        Title="设置 · DutyIsland" Width="860" Height="620"
+        WindowStartupLocation="CenterScreen" Background="#1C1C1E" MinWidth="720" MinHeight="520">
+
+    <Window.Resources>
+        <local:MembersConverter x:Key="MembersConverter" />
+        <local:IntToBoolConverter x:Key="IntToBoolConverter" />
+    </Window.Resources>
+
+    <Window.Styles>
+        <Style Selector="TextBlock.h2">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#F5F5F7" />
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#9A9AA0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.lbl">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#DCDCE0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBox.field">
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Background" Value="#2C2C2E" />
+            <Setter Property="Foreground" Value="#F5F5F7" />
+            <Setter Property="BorderBrush" Value="#3A3A3C" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="Button.accent">
+            <Setter Property="Background" Value="#5B8DEF" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="Padding" Value="16,7" />
+        </Style>
+        <Style Selector="Button.mini">
+            <Setter Property="Background" Value="#2C2C2E" />
+            <Setter Property="Foreground" Value="#DCDCE0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+    </Window.Styles>
+
+    <Grid ColumnDefinitions="190,*" Margin="0">
+        <!-- 左侧导航 -->
+        <Border Grid.Column="0" Background="#161618" BorderBrush="#2A2A2C" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="20,24,16,20" Spacing="4">
+                    <TextBlock Text="设置" FontSize="20" FontWeight="SemiBold" Foreground="#F5F5F7" />
+                    <TextBlock Text="DutyIsland v1.0.6" FontSize="11" Foreground="#808086" />
+                </StackPanel>
+                <ListBox Name="NavList" Background="Transparent" BorderThickness="0" Margin="10,0"
+                         SelectionMode="Single" SelectedIndex="0">
+                    <ListBoxItem Content="基本" />
+                    <ListBoxItem Content="名单管理" />
+                    <ListBoxItem Content="值日分组" />
+                    <ListBoxItem Content="值日任务" />
+                    <ListBoxItem Content="天气与倒计日" />
+                    <ListBoxItem Content="提醒与外观" />
+                    <ListBoxItem Content="关于" />
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- 右侧内容 -->
+        <ScrollViewer Grid.Column="1" Padding="30,26">
+            <StackPanel Name="ContentRoot" Spacing="22">
+
+                <!-- 基本 -->
+                <StackPanel Name="PageBasic" Spacing="18" IsVisible="True">
+                    <TextBlock Text="基本设置" Classes="h2" />
+                    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="130,*" RowSpacing="14">
+                        <TextBlock Grid.Row="0" Text="班级名称" Classes="lbl" />
+                        <TextBox Grid.Row="0" Grid.Column="1" Classes="field" Text="{Binding ClassName}" />
+
+                        <TextBlock Grid.Row="1" Text="轮换方式" Classes="lbl" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Modes}" SelectedIndex="{Binding ModeIndex}"
+                                  Background="#2C2C2E" Foreground="#F5F5F7" />
+
+                        <TextBlock Grid.Row="2" Text="每天人数" Classes="lbl" />
+                        <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding StudentsPerDay}" Minimum="1" Maximum="50"
+                                       Background="#2C2C2E" Foreground="#F5F5F7" />
+
+                        <TextBlock Grid.Row="3" Text="起算日期" Classes="lbl" />
+                        <DatePicker Grid.Row="3" Grid.Column="1" SelectedDate="{Binding StartDate}" />
+
+                        <TextBlock Grid.Row="4" Text="跳过周末" Classes="lbl" />
+                        <CheckBox Grid.Row="4" Grid.Column="1" IsChecked="{Binding SkipWeekend}" Foreground="#DCDCE0" />
+
+                        <TextBlock Grid.Row="5" Text="开机自启" Classes="lbl" />
+                        <CheckBox Grid.Row="5" Grid.Column="1" IsChecked="{Binding AutoStartEnabled}" Foreground="#DCDCE0" />
+                    </Grid>
+                    <TextBlock Classes="hint" Text="所有修改即时自动保存并生效，无需手动保存。开机自启写入 XDG autostart，兼容主流 Linux 桌面环境。" />
+                </StackPanel>
+
+                <!-- 名单 -->
+                <StackPanel Name="PageStudents" Spacing="14" IsVisible="False">
+                    <TextBlock Text="学生名单" Classes="h2" />
+                    <TextBlock Classes="hint" Text="名单按顺序参与轮换，可逐项启用或停用。" />
+                    <DockPanel>
+                        <TextBox Name="NewStudentBox" Classes="field" Width="260" Watermark="输入学生姓名"
+                                 Text="{Binding NewStudentName}" KeyDown="OnStudentKey" />
+                        <Button Content="添加" Classes="accent" Margin="10,0,0,0" Command="{Binding AddStudentCommand}" />
+                    </DockPanel>
+                    <Border Background="#242426" CornerRadius="10" Padding="6">
+                        <ItemsControl ItemsSource="{Binding Students}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="6,5" VerticalAlignment="Center">
+                                        <CheckBox Grid.Column="0" IsChecked="{Binding Enabled}" Margin="0,0,10,0" />
+                                        <TextBox Grid.Column="1" Text="{Binding Name}" Classes="field" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Note}" Classes="hint" Margin="10,0" />
+                                        <Button Grid.Column="3" Content="删除" Classes="mini"
+                                                Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).RemoveStudentCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </StackPanel>
+
+                <!-- 分组 -->
+                <StackPanel Name="PageGroups" Spacing="14" IsVisible="False">
+                    <TextBlock Text="值日分组" Classes="h2" />
+                    <TextBlock Classes="hint" Text="按小组整体轮换，组内成员一起值日。启用后学生名单的个人轮换暂停。" />
+                    <CheckBox Content="启用分组值日" IsChecked="{Binding UseGroups}" Foreground="#DCDCE0" />
+                    <Grid ColumnDefinitions="180,*,Auto" RowSpacing="10">
+                        <TextBox Grid.Column="0" Classes="field" Watermark="组名" Text="{Binding NewGroupName}" />
+                        <TextBox Grid.Column="1" Classes="field" Margin="10,0,0,0" Watermark="成员（用逗号分隔）"
+                                 Text="{Binding NewGroupMembers}" />
+                        <Button Grid.Column="2" Content="添加组" Classes="accent" Margin="10,0,0,0"
+                                Command="{Binding AddGroupCommand}" />
+                    </Grid>
+                    <Border Background="#242426" CornerRadius="10" Padding="6">
+                        <ItemsControl ItemsSource="{Binding Groups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="Auto,140,*,Auto" Margin="6,5" VerticalAlignment="Center">
+                                        <CheckBox Grid.Column="0" IsChecked="{Binding Enabled}" Margin="0,0,10,0" />
+                                        <TextBox Grid.Column="1" Text="{Binding Name}" Classes="field" />
+                                        <TextBlock Grid.Column="2" Margin="10,0" Foreground="#A1A1A6" FontSize="12"
+                                                   Text="{Binding Members, Converter={StaticResource MembersConverter}}" TextWrapping="Wrap" />
+                                        <Button Grid.Column="3" Content="删除" Classes="mini"
+                                                Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).RemoveGroupCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </StackPanel>
+
+                <!-- 任务 -->
+                <StackPanel Name="PageTasks" Spacing="14" IsVisible="False">
+                    <TextBlock Text="值日任务" Classes="h2" />
+                    <TextBlock Classes="hint" Text="任务按顺序分配给当天的值日生。" />
+                    <Button Content="添加任务" Classes="accent" HorizontalAlignment="Left" Command="{Binding AddTaskCommand}" />
+                    <Border Background="#242426" CornerRadius="10" Padding="6">
+                        <ItemsControl ItemsSource="{Binding Tasks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="60,*,Auto" Margin="6,5" VerticalAlignment="Center">
+                                        <TextBox Grid.Column="0" Text="{Binding Icon}" Classes="field" />
+                                        <TextBox Grid.Column="1" Text="{Binding Name}" Classes="field" Margin="10,0,0,0" />
+                                        <Button Grid.Column="2" Content="删除" Classes="mini" Margin="10,0,0,0"
+                                                Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).RemoveTaskCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </StackPanel>
+
+                <!-- 天气与倒计日 -->
+                <StackPanel Name="PageWeather" Spacing="18" IsVisible="False">
+                    <TextBlock Text="天气与倒计日" Classes="h2" />
+                    <CheckBox Content="显示天气" IsChecked="{Binding ShowWeather}" Foreground="#DCDCE0" />
+                    <CheckBox Content="自动定位城市" IsChecked="{Binding WeatherAutoLocate}" Foreground="#DCDCE0" />
+                    <DockPanel>
+                        <TextBlock Text="手动城市" Classes="lbl" Width="90" />
+                        <TextBox Classes="field" Text="{Binding WeatherCity}" />
+                    </DockPanel>
+                    <TextBlock Classes="hint" Text="{Binding WeatherStatus}" />
+                    <Separator Background="#3A3A3C" />
+                    <CheckBox Content="显示倒计日" IsChecked="{Binding ShowCountdown}" Foreground="#DCDCE0" />
+                    <DockPanel>
+                        <TextBlock Text="标题" Classes="lbl" Width="90" />
+                        <TextBox Classes="field" Text="{Binding CountdownTitle}" />
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="目标日期" Classes="lbl" Width="90" />
+                        <DatePicker SelectedDate="{Binding CountdownDate}" />
+                    </DockPanel>
+                </StackPanel>
+
+                <!-- 提醒与外观 -->
+                <StackPanel Name="PageReminder" Spacing="18" IsVisible="False">
+                    <TextBlock Text="提醒与外观" Classes="h2" />
+                    <CheckBox Content="启用值日提醒" IsChecked="{Binding ReminderEnabled}" Foreground="#DCDCE0" />
+                    <DockPanel>
+                        <TextBlock Text="提醒时间" Classes="lbl" Width="90" />
+                        <TextBox Classes="field" Width="120" Text="{Binding ReminderTime}" Watermark="07:30" />
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="显示秒数" Classes="lbl" Width="90" />
+                        <NumericUpDown Value="{Binding ReminderDuration}" Minimum="3" Maximum="120" Width="120"
+                                       Background="#2C2C2E" Foreground="#F5F5F7" />
+                    </DockPanel>
+                    <Separator Background="#3A3A3C" />
+                    <CheckBox Content="启用动画" IsChecked="{Binding AnimationsEnabled}" Foreground="#DCDCE0" />
+                    <CheckBox Content="使用浅色主题" IsChecked="{Binding ThemeIndex, Converter={StaticResource IntToBoolConverter}}" Foreground="#DCDCE0" IsEnabled="False" />
+                    <TextBlock Classes="hint" Text="主题与强调色由配置文件控制，高级用户可编辑 %AppData%/DutyIsland/config.json。" />
+                </StackPanel>
+
+                <!-- 关于 -->
+                <StackPanel Name="PageAbout" Spacing="12" IsVisible="False">
+                    <TextBlock Text="关于 DutyIsland" Classes="h2" />
+                    <TextBlock Classes="hint" Text="班级值日灵动岛 —— 把值日安排、天气、倒计日安静地放在屏幕顶部。" />
+                    <TextBlock Classes="hint" Text="版本：v1.0.6" />
+                    <TextBlock Classes="hint" Text="官网：https://zr.xauven.top" />
+                    <TextBlock Classes="hint" Text="源码：https://github.com/xauven/DutyIsland" />
+                    <TextBlock Classes="hint" Text="仅供学习与班级内部使用。" />
+                    <TextBlock Text="— 小昊Xauven" Classes="hint" Margin="0,8,0,0" />
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

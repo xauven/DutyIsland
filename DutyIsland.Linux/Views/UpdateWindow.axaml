@@ -1,0 +1,45 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DutyIsland.Views.UpdateWindow"
+        Title="软件更新 · DutyIsland" Width="520" Height="480"
+        WindowStartupLocation="CenterScreen" Background="#1C1C1E" CanResize="False">
+
+    <Grid RowDefinitions="*,Auto" Margin="30,26">
+        <StackPanel Grid.Row="0" Spacing="16">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <Border Background="#2C3A5C" CornerRadius="8" Padding="10,4">
+                    <TextBlock Name="CurrentVerText" FontSize="12" Foreground="#BFE0FF" />
+                </Border>
+                <TextBlock Name="VersionText" FontSize="14" FontWeight="SemiBold" Foreground="#F5F5F7" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <TextBlock Name="TitleText" FontSize="13" Foreground="#DCDCE0" TextWrapping="Wrap" />
+
+            <Border Background="#242426" CornerRadius="10" Padding="14">
+                <ScrollViewer MaxHeight="180">
+                    <TextBlock Name="ChangelogBox" FontSize="12" Foreground="#C8C8CE" TextWrapping="Wrap" />
+                </ScrollViewer>
+            </Border>
+
+            <TextBlock Name="MetaText" FontSize="11" Foreground="#808086" />
+
+            <StackPanel Name="ProgressPanel" Spacing="8" IsVisible="False">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Name="StatusText" Text="准备更新…" FontSize="12" Foreground="#7DD3FC" />
+                    <TextBlock Name="PercentText" Text="0%" FontSize="12" Foreground="#7DD3FC" Grid.Column="1" />
+                </Grid>
+                <Border Height="8" Background="#2C2C2E" CornerRadius="4" ClipToBounds="True">
+                    <Border Name="ProgressFill" Height="8" Width="0" Background="#5B8DEF" CornerRadius="4" HorizontalAlignment="Left" />
+                </Border>
+                <TextBlock Name="SpeedText" FontSize="11" Foreground="#808086" />
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button Name="LaterBtn" Content="稍后再说" Width="100" Height="36" CornerRadius="8"
+                    Background="#2C2C2E" Foreground="#DCDCE0" Click="Later_Click" />
+            <Button Name="UpdateBtn" Content="立即更新" Width="110" Height="36" CornerRadius="8"
+                    Background="#5B8DEF" Foreground="White" FontWeight="SemiBold" Click="Update_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

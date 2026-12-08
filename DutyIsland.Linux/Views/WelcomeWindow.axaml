@@ -1,0 +1,98 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DutyIsland.Views.WelcomeWindow"
+        Title="欢迎使用 DutyIsland" Width="760" Height="560"
+        WindowStartupLocation="CenterScreen" CanResize="False" Background="#1C1C1E">
+
+    <Window.Styles>
+        <Style Selector="TextBlock.wtitle">
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#F5F5F7" />
+        </Style>
+        <Style Selector="TextBlock.wsub">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#A1A1A6" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="22" />
+        </Style>
+        <Style Selector="TextBlock.wlabel">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#F5F5F7" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.wprimary">
+            <Setter Property="Background" Value="#5B8DEF" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Width" Value="110" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.wghost">
+            <Setter Property="Background" Value="#2C2C2E" />
+            <Setter Property="Foreground" Value="#DCDCE0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Width" Value="90" />
+            <Setter Property="Height" Value="38" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="40,34">
+        <StackPanel Grid.Row="0" Spacing="6">
+            <TextBlock Text="欢迎使用 DutyIsland" Classes="wtitle" />
+            <TextBlock Name="StepIndicator" Text="第 1 步 / 共 4 步" FontSize="12" Foreground="#5B8DEF" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" Margin="0,26">
+
+            <!-- 步骤 1 -->
+            <StackPanel Name="Step1" Spacing="14" VerticalAlignment="Center">
+                <TextBlock Text="把值日搬到屏幕顶部" Classes="wtitle" />
+                <TextBlock Classes="wsub" Text="DutyIsland 会在屏幕顶部显示一条半透明的「灵动岛」，实时展示今日值日、天气、倒计日和时间。它不会弹窗打扰，鼠标经过时还会自动变淡。" />
+                <TextBlock Classes="wsub" Text="接下来几步会帮你完成基本设置，全程约 1 分钟。设置可在任何时候通过托盘图标打开修改。" />
+            </StackPanel>
+
+            <!-- 步骤 2 -->
+            <StackPanel Name="Step2" Spacing="14" VerticalAlignment="Center" IsVisible="False">
+                <TextBlock Text="你的班级" Classes="wtitle" />
+                <TextBlock Classes="wsub" Text="填写班级名称，它将显示在灵动岛上。" />
+                <DockPanel LastChildFill="True" Margin="0,10">
+                    <TextBlock Text="班级名称" Classes="wlabel" Width="90" />
+                    <TextBox Name="ClassNameBox" Height="40" CornerRadius="8" Padding="12,8"
+                             Background="#2C2C2E" Foreground="#F5F5F7" BorderBrush="#3A3A3C" />
+                </DockPanel>
+                <TextBlock Classes="wsub" Text="随后可在「设置 → 名单管理」里添加学生和分组。" />
+            </StackPanel>
+
+            <!-- 步骤 3 -->
+            <StackPanel Name="Step3" Spacing="14" VerticalAlignment="Center" IsVisible="False">
+                <TextBlock Text="天气显示" Classes="wtitle" />
+                <TextBlock Classes="wsub" Text="灵动岛可以显示实时天气。自动定位按 IP 粗略判断城市；如果不准，可以手动指定。" />
+                <CheckBox Name="AutoLocateCheck" Content="自动定位（推荐）" Foreground="#F5F5F7" IsChecked="True" Margin="0,10" />
+                <DockPanel LastChildFill="True">
+                    <TextBlock Text="手动城市" Classes="wlabel" Width="90" />
+                    <TextBox Name="CityBox" Height="40" CornerRadius="8" Padding="12,8"
+                             Background="#2C2C2E" Foreground="#F5F5F7" BorderBrush="#3A3A3C" IsEnabled="False" />
+                </DockPanel>
+            </StackPanel>
+
+            <!-- 步骤 4 -->
+            <StackPanel Name="Step4" Spacing="14" VerticalAlignment="Center" IsVisible="False">
+                <TextBlock Text="准备就绪" Classes="wtitle" />
+                <TextBlock Classes="wsub" Text="设置完成。灵动岛已显示在屏幕顶部，你可以：" />
+                <TextBlock Classes="wsub" Text="• 双击托盘图标查看今日值日详情" />
+                <TextBlock Classes="wsub" Text="• 右键托盘图标打开设置、提醒或检查更新" />
+                <TextBlock Classes="wsub" Text="• 在设置里开启分组值日、倒计日与开机自启" />
+                <TextBlock Classes="wsub" Text="项目开源免费，官网 zr.xauven.top，源码在 github.com/xauven/DutyIsland。" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto,Auto" VerticalAlignment="Center">
+            <TextBlock Grid.Column="0" Text="DutyIsland v1.0.6" FontSize="11" Foreground="#6A6A70" VerticalAlignment="Center" />
+            <Button Name="SkipBtn" Grid.Column="2" Content="跳过" Classes="wghost" Margin="0,0,10,0" Click="Skip_Click" />
+            <Button Name="BackBtn" Grid.Column="3" Content="上一步" Classes="wghost" Margin="0,0,10,0" Click="Back_Click" IsVisible="False" />
+            <Button Name="NextBtn" Grid.Column="4" Content="下一步" Classes="wprimary" Click="Next_Click" />
+        </Grid>
+    </Grid>
+</Window>

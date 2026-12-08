@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DutyIsland.Views.DetailWindow"
+        Title="今日值日 · DutyIsland" Width="520" Height="560"
+        WindowStartupLocation="CenterScreen" Background="#1C1C1E" CanResize="False">
+
+    <ScrollViewer Padding="28,24">
+        <StackPanel Spacing="18">
+            <StackPanel Spacing="4">
+                <TextBlock Text="今日值日" FontSize="22" FontWeight="SemiBold" Foreground="#F5F5F7" />
+                <TextBlock Name="DateText" FontSize="12" Foreground="#A1A1A6" />
+            </StackPanel>
+
+            <StackPanel Spacing="8">
+                <TextBlock Text="值日生" FontSize="13" Foreground="#F5F5F7" />
+                <WrapPanel Name="StudentPanel" />
+            </StackPanel>
+
+            <StackPanel Spacing="8">
+                <TextBlock Text="任务分配" FontSize="13" Foreground="#F5F5F7" />
+                <StackPanel Name="TaskPanel" Spacing="8" />
+            </StackPanel>
+
+            <Border Background="#242426" CornerRadius="12" Padding="16,12" Name="TomorrowCard">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="明日预览" FontSize="12" Foreground="#A1A1A6" />
+                    <TextBlock Name="TomorrowText" FontSize="14" Foreground="#F5F5F7" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

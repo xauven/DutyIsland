@@ -143,6 +143,7 @@ section,header,footer{position:relative;z-index:1}
 .dl-os{display:flex;gap:14px;align-items:center;margin-bottom:22px}
 .os-icon{width:48px;height:48px;border-radius:13px;background:rgba(91,141,239,.16);color:var(--blue-2);display:grid;place-items:center;font-size:26px}
 .os-icon.os-win7{background:rgba(139,124,246,.16);color:#a99cfb}
+.os-icon.os-linux{background:rgba(126,226,184,.16);color:#7ee2b8}
 .dl-os h3{font-size:19px}
 .dl-os p{font-size:13px;color:var(--muted)}
 .dl-list{list-style:none;margin-bottom:22px}
