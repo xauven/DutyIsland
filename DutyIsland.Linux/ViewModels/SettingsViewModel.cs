@@ -17,7 +17,7 @@ public class SettingsViewModel : INotifyPropertyChanged
 
     private string _className = string.Empty;
     private int _studentsPerDay;
-    private DateTime _startDate;
+    private DateTime? _startDate;
     private bool _skipWeekend;
     private string _theme = "Dark";
     private string _accentColor = "#5B8DEF";
@@ -29,7 +29,7 @@ public class SettingsViewModel : INotifyPropertyChanged
     // 新增配置字段
     private bool _showCountdown;
     private string _countdownTitle = string.Empty;
-    private DateTime _countdownDate;
+    private DateTime? _countdownDate;
     private bool _showWeather;
     private bool _weatherAutoLocate = true;
     private string _weatherCity = "";
@@ -40,6 +40,9 @@ public class SettingsViewModel : INotifyPropertyChanged
     private int _reminderDuration;
     private bool _animationsEnabled;
     private bool _autoStartEnabled;
+    private double _islandScale = 1.0;
+    private double _islandWidthScale = 1.0;
+    private double _islandHeightScale = 1.0;
 
     public SettingsViewModel(ConfigService config, WeatherService? weather = null)
     {
@@ -81,6 +84,9 @@ public class SettingsViewModel : INotifyPropertyChanged
         ReminderTime = cfg.ReminderTime;
         ReminderDuration = cfg.ReminderDuration;
         AnimationsEnabled = cfg.AnimationsEnabled;
+        _islandScale = cfg.IslandScale <= 0 ? 1.0 : cfg.IslandScale;
+        _islandWidthScale = Math.Clamp(cfg.EffectiveWidthScale, 0.6, 2.0);
+        _islandHeightScale = Math.Clamp(cfg.EffectiveHeightScale, 0.7, 2.0);
         // 开机自启状态以 XDG autostart 文件为准
         AutoStartEnabled = StartupService.IsEnabled();
 
@@ -127,6 +133,8 @@ public class SettingsViewModel : INotifyPropertyChanged
         AddTaskCommand = new RelayCommand(AddTask);
         RemoveTaskCommand = new RelayCommand<DutyTaskItem>(RemoveTask);
         SaveCommand = new RelayCommand(Save);
+        RefreshWeatherCommand = new RelayCommand(RefreshWeatherNow);
+        ResetIslandSizeCommand = new RelayCommand(ResetIslandSize);
 
         _suppressAutoSave = false;
     }
@@ -152,7 +160,7 @@ public class SettingsViewModel : INotifyPropertyChanged
         set { if (Set(ref _studentsPerDay, value)) AutoSave(); }
     }
 
-    public DateTime StartDate
+    public DateTime? StartDate
     {
         get => _startDate;
         set { if (Set(ref _startDate, value)) AutoSave(); }
@@ -186,7 +194,7 @@ public class SettingsViewModel : INotifyPropertyChanged
         get => _countdownTitle;
         set { if (Set(ref _countdownTitle, value)) AutoSave(); }
     }
-    public DateTime CountdownDate
+    public DateTime? CountdownDate
     {
         get => _countdownDate;
         set { if (Set(ref _countdownDate, value)) AutoSave(); }
@@ -235,6 +243,77 @@ public class SettingsViewModel : INotifyPropertyChanged
     {
         get => _animationsEnabled;
         set { if (Set(ref _animationsEnabled, value)) AutoSave(); }
+    }
+
+    /// <summary>灵动岛宽度（60% ~ 200%）</summary>
+    public double IslandWidthPercent
+    {
+        get => Math.Round(_islandWidthScale * 100);
+        set
+        {
+            var v = Math.Clamp(value, 60, 200);
+            if (!Set(ref _islandWidthScale, v / 100.0)) return;
+            OnPropertyChanged(nameof(IslandWidthText));
+            LiveApply();
+        }
+    }
+
+    /// <summary>灵动岛高度（70% ~ 200%）</summary>
+    public double IslandHeightPercent
+    {
+        get => Math.Round(_islandHeightScale * 100);
+        set
+        {
+            var v = Math.Clamp(value, 70, 200);
+            if (!Set(ref _islandHeightScale, v / 100.0)) return;
+            OnPropertyChanged(nameof(IslandHeightText));
+            LiveApply();
+        }
+    }
+
+    public string IslandWidthText => $"{IslandWidthPercent:0}%";
+
+    public string IslandHeightText => $"{IslandHeightPercent:0}%";
+
+    /// <summary>恢复默认：宽 100% / 高 100%</summary>
+    public ICommand ResetIslandSizeCommand { get; private set; } = null!;
+
+    private void ResetIslandSize()
+    {
+        IslandWidthPercent = 100;
+        IslandHeightPercent = 100;
+    }
+
+    /// <summary>拖动时先只广播、不写盘，避免每帧 IO</summary>
+    private void LiveApply()
+    {
+        var cfg = _config.Config;
+        cfg.IslandWidthScale = _islandWidthScale;
+        cfg.IslandHeightScale = _islandHeightScale;
+        _config.NotifyLive();
+    }
+
+    /// <summary>重新拉一次天气（自动定位或手动城市都走这里）</summary>
+    public ICommand RefreshWeatherCommand { get; private set; } = null!;
+
+    private async void RefreshWeatherNow()
+    {
+        if (_weather == null)
+        {
+            WeatherStatus = "天气服务不可用";
+            return;
+        }
+        WeatherStatus = WeatherAutoLocate ? "正在按 IP 定位…" : $"正在查询「{WeatherCity}」…";
+        var city = WeatherAutoLocate ? null : WeatherCity;
+        try
+        {
+            await _weather.RefreshAsync(city, WeatherAutoLocate);
+            WeatherStatus = _weather.StatusText;
+        }
+        catch (Exception ex)
+        {
+            WeatherStatus = $"获取失败：{ex.Message}";
+        }
     }
 
     /// <summary>开机自启：直接同步到 autostart 文件，不写入 config，便携版也可用</summary>
@@ -353,13 +432,13 @@ public class SettingsViewModel : INotifyPropertyChanged
         cfg.ClassName = ClassName;
         cfg.Mode = Mode;
         cfg.StudentsPerDay = StudentsPerDay;
-        cfg.StartDate = StartDate.ToString("yyyy-MM-dd");
+        cfg.StartDate = (StartDate ?? DateTime.Today).ToString("yyyy-MM-dd");
         cfg.SkipWeekend = SkipWeekend;
         cfg.Theme = Theme;
         cfg.AccentColor = AccentColor;
         cfg.ShowCountdown = ShowCountdown;
         cfg.CountdownTitle = CountdownTitle;
-        cfg.CountdownDate = CountdownDate.ToString("yyyy-MM-dd");
+        cfg.CountdownDate = (CountdownDate ?? DateTime.Today.AddMonths(1)).ToString("yyyy-MM-dd");
         cfg.ShowWeather = ShowWeather;
         cfg.WeatherAutoLocate = WeatherAutoLocate;
         cfg.WeatherCity = WeatherCity;
@@ -368,6 +447,9 @@ public class SettingsViewModel : INotifyPropertyChanged
         cfg.ReminderTime = ReminderTime;
         cfg.ReminderDuration = ReminderDuration;
         cfg.AnimationsEnabled = AnimationsEnabled;
+        cfg.IslandScale = _islandScale;
+        cfg.IslandWidthScale = _islandWidthScale;
+        cfg.IslandHeightScale = _islandHeightScale;
         cfg.UseGroups = UseGroups;
         cfg.Groups = Groups.ToList();
         cfg.Students = Students.ToList();

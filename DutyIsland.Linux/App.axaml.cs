@@ -160,10 +160,37 @@ public partial class App : Application
                 if (_configService == null || _dutyService == null) return;
                 _detailWindow = new DetailWindow(_configService, _dutyService);
                 _detailWindow.Closed += (_, _) => _detailWindow = null;
+                // 和设置窗口错开，避免两个窗口完全重叠
+                _detailWindow.WindowStartupLocation = WindowStartupLocation.Manual;
+                _detailWindow.Opened += (_, _) => PlaceNearTopRight(_detailWindow!);
             }
         }
         if (!_detailWindow!.IsVisible) _detailWindow.Show();
         _detailWindow.Activate();
+    }
+
+    /// <summary>把窗口放到屏幕右上角（留出面板与边距），并夹在可视区内。</summary>
+    private static void PlaceNearTopRight(Window win)
+    {
+        var screen = win.Screens.ScreenFromWindow(win) ?? win.Screens.Primary;
+        if (screen == null) return;
+        var area = screen.WorkingArea;
+        var scale = win.RenderScaling;
+        var w = (int)Math.Round(win.Bounds.Width * scale);
+        var h = (int)Math.Round(win.Bounds.Height * scale);
+        var margin = (int)(24 * scale);
+        var x = area.X + area.Width - w - margin;
+        var y = area.Y + margin + (int)(44 * scale);
+        win.Position = new PixelPoint(
+            Math.Max(area.X, x),
+            Math.Max(area.Y, Math.Min(y, area.Y + area.Height - h - margin)));
+    }
+
+    /// <summary>托盘/岛菜单里的"退出"：走正常关闭流程，释放单实例锁与托盘。</summary>
+    public static void RequestExit()
+    {
+        if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            desktop.Shutdown();
     }
 
     public static void ToggleIsland()

@@ -36,10 +36,7 @@ public class WeatherService
 
     public WeatherService()
     {
-        var dir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "DutyIsland");
-        _cachePath = Path.Combine(dir, "weather-cache.json");
+        _cachePath = Path.Combine(Paths.ConfigDir, "weather-cache.json");
     }
 
     /// <summary>启动时读取缓存，立即显示上次结果</summary>
@@ -75,7 +72,8 @@ public class WeatherService
             {
                 // 手动指定城市：搜索 → 取第一个匹配
                 var cities = await SearchCitiesAsync(city).ConfigureAwait(false);
-                if (cities.Count == 0) throw new InvalidOperationException($"未找到城市：{city}");
+                if (cities.Count == 0)
+                    throw new InvalidOperationException($"未找到城市「{city}」，可尝试只填到市级，如「南京」");
                 var c = cities[0];
                 lat = c.Latitude;
                 lon = c.Longitude;
@@ -125,28 +123,93 @@ public class WeatherService
             };
 
             _current = info;
+            LastError = string.Empty;
             StatusText = $"实时 {info.UpdatedAt:HH:mm}";
             SaveCache(info);
             WeatherChanged?.Invoke();
         }
-        catch
+        catch (Exception ex)
         {
-            // 网络失败：保留旧数据，仅更新状态提示
-            StatusText = _current != null ? $"离线 · {_current.UpdatedAt:HH:mm}" : "获取失败";
+            // 把失败原因写进状态，设置页里能直接看到为什么没天气
+            var reason = ex.Message.Length > 60 ? ex.Message[..60] + "…" : ex.Message;
+            StatusText = _current != null
+                ? $"离线 · 缓存 {_current.UpdatedAt:HH:mm}"
+                : $"获取失败：{reason}";
+            LastError = reason;
             WeatherChanged?.Invoke();
         }
     }
 
-    /// <summary>IP 定位：ip-api.com 返回经纬度（免费的 HTTP 接口，无需 Key）</summary>
-    private static async Task<(double Lat, double Lon)> LocateByIpAsync()
+    /// <summary>
+    /// IP 定位：按顺序尝试多个公开接口，任何一个成功即返回。
+    /// 单一服务在部分内网/校园网/麒麟高安全模式下会被拦，多源能显著提高成功率。
+    /// </summary>
+    private async Task<(double Lat, double Lon)> LocateByIpAsync()
     {
-        var json = await Http.GetStringAsync("http://ip-api.com/json/?lang=zh-CN").ConfigureAwait(false);
-        using var doc = JsonDocument.Parse(json);
-        var root = doc.RootElement;
-        if (!root.TryGetProperty("lat", out var latEl) || !root.TryGetProperty("lon", out var lonEl))
-            throw new InvalidOperationException("IP 定位失败");
-        return (latEl.GetDouble(), lonEl.GetDouble());
+        var errors = new List<string>();
+
+        // 1) ip-api.com（HTTP，字段 lat/lon）
+        try
+        {
+            var json = await Http.GetStringAsync("http://ip-api.com/json/?lang=zh-CN&fields=status,lat,lon,city").ConfigureAwait(false);
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            if (root.TryGetProperty("lat", out var latEl) && root.TryGetProperty("lon", out var lonEl))
+            {
+                LastLocateCity = root.TryGetProperty("city", out var c) ? c.GetString() ?? "" : "";
+                return (latEl.GetDouble(), lonEl.GetDouble());
+            }
+            errors.Add("ip-api: 无经纬度");
+        }
+        catch (Exception ex) { errors.Add($"ip-api: {ex.GetType().Name}"); }
+
+        // 2) ipwho.is（HTTPS，字段 latitude/longitude）
+        try
+        {
+            var json = await Http.GetStringAsync("https://ipwho.is/?lang=zh-CN").ConfigureAwait(false);
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            if (root.TryGetProperty("success", out var ok) && ok.ValueKind == JsonValueKind.True &&
+                root.TryGetProperty("latitude", out var latEl) && root.TryGetProperty("longitude", out var lonEl))
+            {
+                LastLocateCity = root.TryGetProperty("city", out var c) ? c.GetString() ?? "" : "";
+                return (latEl.GetDouble(), lonEl.GetDouble());
+            }
+            errors.Add("ipwho: 无效响应");
+        }
+        catch (Exception ex) { errors.Add($"ipwho: {ex.GetType().Name}"); }
+
+        // 3) ipinfo.io（HTTPS，loc 为 "lat,lon"）
+        try
+        {
+            var json = await Http.GetStringAsync("https://ipinfo.io/json").ConfigureAwait(false);
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            if (root.TryGetProperty("loc", out var locEl))
+            {
+                var parts = (locEl.GetString() ?? "").Split(',');
+                if (parts.Length == 2 &&
+                    double.TryParse(parts[0], System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out var la) &&
+                    double.TryParse(parts[1], System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out var lo))
+                {
+                    LastLocateCity = root.TryGetProperty("city", out var c) ? c.GetString() ?? "" : "";
+                    return (la, lo);
+                }
+            }
+            errors.Add("ipinfo: 无 loc");
+        }
+        catch (Exception ex) { errors.Add($"ipinfo: {ex.GetType().Name}"); }
+
+        throw new InvalidOperationException("自动定位失败（" + string.Join(" / ", errors) + "）");
     }
+
+    /// <summary>自动定位得到的城市名（供状态提示）</summary>
+    public string LastLocateCity { get; private set; } = string.Empty;
+
+    /// <summary>最近一次失败原因（成功时清空）</summary>
+    public string LastError { get; private set; } = string.Empty;
 
     /// <summary>经纬度反查城市（ClassIsland 同款：精度逐级降级）</summary>
     private static async Task<CityInfo> ReverseGeocodeAsync(double lat, double lon)

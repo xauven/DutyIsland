@@ -22,10 +22,8 @@ public class ConfigService
 
     public ConfigService()
     {
-        _configDir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "DutyIsland");
-        _configPath = Path.Combine(_configDir, "config.json");
+        _configDir = Paths.ConfigDir;
+        _configPath = Paths.ConfigFile;
     }
 
     public void Load()
@@ -48,6 +46,9 @@ public class ConfigService
             Config = DutyConfig.CreateDefault();
         }
     }
+
+    /// <summary>仅广播配置变更（拖动滑块时用，避免每帧写文件）。</summary>
+    public void NotifyLive() => ConfigChanged?.Invoke();
 
     public void Save()
     {

@@ -9,6 +9,7 @@
     <Window.Resources>
         <local:MembersConverter x:Key="MembersConverter" />
         <local:IntToBoolConverter x:Key="IntToBoolConverter" />
+        <local:DateTimeOffsetConverter x:Key="DtoConverter" />
     </Window.Resources>
 
     <Window.Styles>
@@ -48,11 +49,61 @@
             <Setter Property="Padding" Value="12,5" />
             <Setter Property="FontSize" Value="12" />
         </Style>
+
+        <!-- 左侧导航：悬停/选中态微交互 -->
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="13,9" />
+            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#B4B6BC" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Foreground" Duration="0:0:0.18" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="ListBoxItem:pointerover">
+            <Setter Property="Foreground" Value="#F2F3F6" />
+        </Style>
+        <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#16FFFFFF" />
+        </Style>
+        <Style Selector="ListBoxItem:selected">
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#2E5B8DEF" />
+        </Style>
+
+        <!-- 输入类控件统一过渡 -->
+        <Style Selector="TextBox.field:pointerover">
+            <Setter Property="BorderBrush" Value="#4A4A50" />
+        </Style>
+        <Style Selector="Button.accent:pointerover">
+            <Setter Property="Background" Value="#6C9BF5" />
+        </Style>
+        <Style Selector="Button.mini:pointerover">
+            <Setter Property="Background" Value="#3A3A3E" />
+        </Style>
     </Window.Styles>
 
-    <Grid ColumnDefinitions="190,*" Margin="0">
+    <Grid RowDefinitions="1,*" ColumnDefinitions="190,*" Margin="0">
+        <!-- 顶部环境光渐变线 -->
+        <Border Grid.Row="0" Grid.ColumnSpan="2" Height="1" IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#005B8DEF" Offset="0" />
+                    <GradientStop Color="#A65B8DEF" Offset="0.26" />
+                    <GradientStop Color="#557DD3FC" Offset="0.58" />
+                    <GradientStop Color="#005B8DEF" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
         <!-- 左侧导航 -->
-        <Border Grid.Column="0" Background="#161618" BorderBrush="#2A2A2C" BorderThickness="0,0,1,0">
+        <Border Grid.Row="1" Grid.Column="0" Background="#141416" BorderBrush="#26262A" BorderThickness="0,0,1,0">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="20,24,16,20" Spacing="4">
                     <TextBlock Text="设置" FontSize="20" FontWeight="SemiBold" Foreground="#F5F5F7" />
@@ -72,7 +123,7 @@
         </Border>
 
         <!-- 右侧内容 -->
-        <ScrollViewer Grid.Column="1" Padding="30,26">
+        <ScrollViewer Grid.Row="1" Grid.Column="1" Padding="30,26" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Name="ContentRoot" Spacing="22">
 
                 <!-- 基本 -->
@@ -91,7 +142,10 @@
                                        Background="#2C2C2E" Foreground="#F5F5F7" />
 
                         <TextBlock Grid.Row="3" Text="起算日期" Classes="lbl" />
-                        <DatePicker Grid.Row="3" Grid.Column="1" SelectedDate="{Binding StartDate}" />
+                        <DatePicker Grid.Row="3" Grid.Column="1"
+                                           SelectedDate="{Binding StartDate, Converter={StaticResource DtoConverter}}"
+                                           HorizontalAlignment="Left" Width="230" Height="36"
+                                           Background="#232327" Foreground="#F5F5F7" BorderBrush="#34343A" />
 
                         <TextBlock Grid.Row="4" Text="跳过周末" Classes="lbl" />
                         <CheckBox Grid.Row="4" Grid.Column="1" IsChecked="{Binding SkipWeekend}" Foreground="#DCDCE0" />
@@ -186,11 +240,15 @@
                 <StackPanel Name="PageWeather" Spacing="18" IsVisible="False">
                     <TextBlock Text="天气与倒计日" Classes="h2" />
                     <CheckBox Content="显示天气" IsChecked="{Binding ShowWeather}" Foreground="#DCDCE0" />
-                    <CheckBox Content="自动定位城市" IsChecked="{Binding WeatherAutoLocate}" Foreground="#DCDCE0" />
+                    <CheckBox Name="AutoLocateBox" Content="自动定位城市（按 IP 判断）" IsChecked="{Binding WeatherAutoLocate}" Foreground="#DCDCE0" />
                     <DockPanel>
                         <TextBlock Text="手动城市" Classes="lbl" Width="90" />
-                        <TextBox Classes="field" Text="{Binding WeatherCity}" />
+                        <Button Grid.Column="2" Content="立即刷新" Classes="mini" DockPanel.Dock="Right"
+                                Margin="10,0,0,0" Command="{Binding RefreshWeatherCommand}" />
+                        <TextBox Name="CityBox" Classes="field" Text="{Binding WeatherCity}"
+                                 Watermark="例如：南京、北京朝阳" IsEnabled="{Binding !WeatherAutoLocate}" />
                     </DockPanel>
+                    <TextBlock Classes="hint" Text="关掉自动定位后，在这里填城市名再点「立即刷新」。支持“南京”“北京市朝阳区”这类写法。" />
                     <TextBlock Classes="hint" Text="{Binding WeatherStatus}" />
                     <Separator Background="#3A3A3C" />
                     <CheckBox Content="显示倒计日" IsChecked="{Binding ShowCountdown}" Foreground="#DCDCE0" />
@@ -200,7 +258,10 @@
                     </DockPanel>
                     <DockPanel>
                         <TextBlock Text="目标日期" Classes="lbl" Width="90" />
-                        <DatePicker SelectedDate="{Binding CountdownDate}" />
+                        <DatePicker
+                                                   SelectedDate="{Binding CountdownDate, Converter={StaticResource DtoConverter}}"
+                                                   HorizontalAlignment="Left" Width="230" Height="36"
+                                                   Background="#232327" Foreground="#F5F5F7" BorderBrush="#34343A" />
                     </DockPanel>
                 </StackPanel>
 
@@ -219,8 +280,30 @@
                     </DockPanel>
                     <Separator Background="#3A3A3C" />
                     <CheckBox Content="启用动画" IsChecked="{Binding AnimationsEnabled}" Foreground="#DCDCE0" />
-                    <CheckBox Content="使用浅色主题" IsChecked="{Binding ThemeIndex, Converter={StaticResource IntToBoolConverter}}" Foreground="#DCDCE0" IsEnabled="False" />
-                    <TextBlock Classes="hint" Text="主题与强调色由配置文件控制，高级用户可编辑 %AppData%/DutyIsland/config.json。" />
+                    <Separator Background="#3A3A3C" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="灵动岛尺寸" Classes="lbl" />
+                        <Button Grid.Column="1" Content="恢复默认" Classes="mini"
+                                Command="{Binding ResetIslandSizeCommand}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="90,*,56">
+                        <TextBlock Text="宽度" Classes="lbl" />
+                        <Slider Grid.Column="1" Minimum="60" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True"
+                                Value="{Binding IslandWidthPercent}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="{Binding IslandWidthText}" Classes="lbl"
+                                   HorizontalAlignment="Right" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="90,*,56">
+                        <TextBlock Text="高度" Classes="lbl" />
+                        <Slider Grid.Column="1" Minimum="70" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True"
+                                Value="{Binding IslandHeightPercent}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="{Binding IslandHeightText}" Classes="lbl"
+                                   HorizontalAlignment="Right" />
+                    </Grid>
+
+                    <TextBlock Classes="hint" Text="宽度拉大 → 每项更宽松，适合并列显示多人；高度拉大 → 整条更醒目，适合挂在投影或大屏上。两个滑块都立即生效。" />
                 </StackPanel>
 
                 <!-- 关于 -->

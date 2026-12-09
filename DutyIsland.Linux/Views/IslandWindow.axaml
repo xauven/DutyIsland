@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="DutyIsland.Views.IslandWindow"
         Title="DutyIsland"
-        Width="900" Height="62"
+        SizeToContent="Width,Height"
         SystemDecorations="None"
         TransparencyLevelHint="Transparent"
         Background="Transparent"
@@ -13,121 +13,130 @@
         ExtendClientAreaToDecorationsHint="True">
 
     <Window.Styles>
-        <Style Selector="Border.duty-item">
-            <Setter Property="Padding" Value="13,0" />
-            <Setter Property="Height" Value="36" />
+        <!-- 扁平单元格：无渐变、无阴影，只有 hover 时一层极淡的提亮 -->
+        <Style Selector="Border.cell">
             <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="CornerRadius" Value="9" />
-            <Setter Property="Background" Value="#00FFFFFF" />
+            <Setter Property="Background" Value="#00000000" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="CornerRadius" Value="7" />
             <Setter Property="Transitions">
                 <Transitions>
-                    <BrushTransition Property="Background" Duration="0:0:0.35" />
+                    <BrushTransition Property="Background" Duration="0:0:0.14" />
                 </Transitions>
             </Setter>
         </Style>
-        <Style Selector="Border.duty-item.active">
-            <Setter Property="Background" Value="#F7F7F9" />
+        <Style Selector="Border.cell:pointerover">
+            <Setter Property="Background" Value="#14FFFFFF" />
         </Style>
-        <Style Selector="Border.duty-item.active TextBlock.duty-text">
-            <Setter Property="Foreground" Value="#1C1C1E" />
+        <!-- 当前值日：只加一层浅底，不做彩色强调 -->
+        <Style Selector="Border.cell.mark">
+            <Setter Property="Background" Value="#1FFFFFFF" />
         </Style>
-        <Style Selector="TextBlock.duty-text">
-            <Setter Property="FontSize" Value="12.5" />
-            <Setter Property="Foreground" Value="#DCDCE0" />
+        <Style Selector="Border.cell.mark:pointerover">
+            <Setter Property="Background" Value="#2AFFFFFF" />
+        </Style>
+
+        <Style Selector="TextBlock.t">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#8B8D94" />
             <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.t.tiny">
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style Selector="TextBlock.t.body">
+            <Setter Property="Foreground" Value="#D8D9DD" />
+        </Style>
+        <Style Selector="TextBlock.t.mark">
+            <Setter Property="Foreground" Value="#FFFFFF" />
             <Setter Property="FontWeight" Value="Medium" />
         </Style>
-        <Style Selector="Border.chip">
-            <Setter Property="CornerRadius" Value="16" />
-            <Setter Property="Padding" Value="13,0" />
-            <Setter Property="Height" Value="34" />
+        <Style Selector="TextBlock.t.num">
+            <Setter Property="Foreground" Value="#D8D9DD" />
+            <Setter Property="FontWeight" Value="Medium" />
+        </Style>
+
+        <Style Selector="Rectangle.sep">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Height" Value="12" />
+            <Setter Property="Fill" Value="#1AFFFFFF" />
             <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="3,0" />
         </Style>
     </Window.Styles>
 
-    <Border Name="IslandBorder" Height="50" CornerRadius="25"
-            Padding="7,0" HorizontalAlignment="Center" VerticalAlignment="Center"
-            BorderThickness="1" BoxShadow="0 6 24 0 #80000000">
-        <Border.Background>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                <GradientStop Color="#F02A2B30" Offset="0" />
-                <GradientStop Color="#F0141416" Offset="1" />
-            </LinearGradientBrush>
-        </Border.Background>
-        <Border.BorderBrush>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                <GradientStop Color="#4DFFFFFF" Offset="0" />
-                <GradientStop Color="#14FFFFFF" Offset="1" />
-            </LinearGradientBrush>
-        </Border.BorderBrush>
+    <Panel Name="ScaleHost" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <!-- 一块纯色底，无描边高光、无投影 -->
+        <Border Name="IslandBorder" Height="32" CornerRadius="16" Padding="5,0"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                Background="#F2141518" BorderThickness="1" BorderBrush="#1FFFFFFF">
 
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Border.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Name="MenuDetail" Header="今日值日" />
+                    <MenuItem Name="MenuReminder" Header="立即提醒" />
+                    <MenuItem Name="MenuSettings" Header="打开设置…" />
+                    <Separator />
+                    <MenuItem Name="MenuHide" Header="隐藏灵动岛" />
+                    <MenuItem Name="MenuExit" Header="退出 DutyIsland" />
+                </ContextMenu>
+            </Border.ContextMenu>
 
-            <!-- 日期 -->
-            <Border Classes="chip" Margin="4,0,8,0">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#3A3A3E" Offset="0" />
-                        <GradientStop Color="#2C2C30" Offset="1" />
-                    </LinearGradientBrush>
-                </Border.Background>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding WeekText}" FontSize="12" Foreground="#A1A1A6" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding DateShort}" FontSize="12.5" Foreground="#F5F5F7"
-                               Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" />
-                </StackPanel>
-            </Border>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
 
-            <!-- 分组徽章 -->
-            <Border Classes="chip" Margin="0,0,6,0" Background="#3A4A72" IsVisible="{Binding GroupVisible}">
-                <TextBlock Text="{Binding GroupText}" FontSize="12.5" Foreground="#BFE0FF"
-                           VerticalAlignment="Center" FontWeight="SemiBold" />
-            </Border>
+                <Border Name="DatePill" Classes="cell" Cursor="Hand" ToolTip.Tip="点击查看今日值日">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Classes="t" Text="{Binding WeekText}" />
+                        <TextBlock Classes="t num" Text="{Binding DateShort}" Margin="5,0,0,0" />
+                    </StackPanel>
+                </Border>
 
-            <!-- 值日项 -->
-            <ItemsControl ItemsSource="{Binding Cards}" VerticalAlignment="Center">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border Classes="duty-item" Classes.active="{Binding IsCurrent}">
-                            <TextBlock Classes="duty-text" Text="{Binding ShortName}" />
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                <Rectangle Classes="sep" />
 
-            <!-- 倒计日 -->
-            <Border Classes="chip" Margin="8,0,0,0" Background="#3A3A3E" IsVisible="{Binding CountdownVisible}">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="📆" FontSize="13" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding CountdownText}" FontSize="12" Foreground="#FFB86C"
-                               Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" />
-                </StackPanel>
-            </Border>
+                <Border Classes="cell" IsVisible="{Binding GroupVisible}" Margin="0,0,1,0">
+                    <TextBlock Classes="t body" Text="{Binding GroupText}" />
+                </Border>
 
-            <!-- 天气 -->
-            <Border Classes="chip" Margin="8,0,0,0" Background="#3A3A3E" IsVisible="{Binding WeatherVisible}">
-                <TextBlock Text="{Binding WeatherText}" FontSize="12" Foreground="#7DD3FC"
-                           VerticalAlignment="Center" FontWeight="SemiBold"
-                           ToolTip.Tip="{Binding WeatherStatus}" />
-            </Border>
+                <ItemsControl Name="CardList" ItemsSource="{Binding Cards}" VerticalAlignment="Center">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Classes="cell" Classes.mark="{Binding IsCurrent}" Cursor="Hand"
+                                    ToolTip.Tip="{Binding TaskName}">
+                                <TextBlock Classes="t" Classes.mark="{Binding IsCurrent}"
+                                           Text="{Binding ShortName}" />
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
 
-            <!-- 时间 -->
-            <Border Classes="chip" Margin="8,4,4,0">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#5B8DEF" Offset="0" />
-                        <GradientStop Color="#4A7BD8" Offset="1" />
-                    </LinearGradientBrush>
-                </Border.Background>
-                <TextBlock Text="{Binding TimeText}" FontSize="13" Foreground="White"
-                           VerticalAlignment="Center" FontWeight="SemiBold" />
-            </Border>
-        </StackPanel>
-    </Border>
+                <Rectangle Classes="sep" IsVisible="{Binding CountdownVisible}" />
+
+                <Border Classes="cell" IsVisible="{Binding CountdownVisible}">
+                    <TextBlock Name="CountdownText" Classes="t" Foreground="#D2A86A" Text="{Binding CountdownText}" />
+                </Border>
+
+                <Border Classes="cell" IsVisible="{Binding WeatherVisible}" ToolTip.Tip="{Binding WeatherStatus}">
+                    <TextBlock Name="WeatherText" Classes="t body" Text="{Binding WeatherText}" />
+                </Border>
+
+                <Rectangle Classes="sep" />
+
+                <Border Name="TimePill" Classes="cell" Cursor="Hand" ToolTip.Tip="点击打开设置">
+                    <TextBlock Classes="t num" Foreground="#7FA6F8" Text="{Binding TimeText}" />
+                </Border>
+
+                <!-- 明确的设置入口：一个低存在感的 ⋯ -->
+                <Border Name="MorePill" Classes="cell" Cursor="Hand" Padding="6,0"
+                        ToolTip.Tip="菜单：设置 / 提醒 / 退出">
+                    <TextBlock Classes="t" Text="⋯" Classes.tiny="True" />
+                </Border>
+            </StackPanel>
+        </Border>
+    </Panel>
 </Window>

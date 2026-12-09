@@ -68,7 +68,7 @@ public class IslandViewModel : INotifyPropertyChanged
         _classText = _config.Config.ClassName;
         var dutyToday = _duty.GetDuty(DateTime.Today);
         GroupText = _config.Config.UseGroups && !string.IsNullOrEmpty(dutyToday.GroupName)
-            ? $"👥 {dutyToday.GroupName}" : string.Empty;
+            ? dutyToday.GroupName : string.Empty;
         OnPropertyChanged(nameof(GroupVisible));
         RebuildCards();
         UpdateCountdown();
@@ -106,7 +106,7 @@ public class IslandViewModel : INotifyPropertyChanged
             var student = students[i % students.Count].Name;
             Cards.Add(new DutyCard
             {
-                ShortName = $"{task.Icon} {student}",
+                ShortName = student,
                 TaskName = task.Name,
                 StudentName = student,
                 CardColor = task.Color,
@@ -147,8 +147,8 @@ public class IslandViewModel : INotifyPropertyChanged
     {
         var info = _weather.Current;
         WeatherText = info != null
-            ? $"{info.Icon} {info.Temperature:0}°C {info.Description}"
-            : "天气获取中...";
+            ? $"{info.Temperature:0}°C {info.Description}"
+            : "天气获取中";
         WeatherStatus = info != null
             ? $"{info.DetailText} · {info.CityName} · {_weather.StatusText}"
             : _weather.StatusText;

@@ -54,16 +54,17 @@ public partial class ReminderWindow : Window
     {
         base.OnOpened(e);
         Card.Opacity = 0;
-        _translate.Y = 80;
-        _scale.ScaleX = _scale.ScaleY = 0.85;
+        _translate.Y = 72;
+        _scale.ScaleX = _scale.ScaleY = 0.9;
 
-        UiAnim.Run(TimeSpan.FromMilliseconds(650), t =>
+        // 弹性落位：先略过冲再回稳，比线性 BackOut 更有"卡片被弹出来"的手感
+        UiAnim.Run(TimeSpan.FromMilliseconds(700), t =>
         {
-            Card.Opacity = UiAnim.Lerp(0, 1, t);
-            _translate.Y = UiAnim.Lerp(80, 0, t);
-            var s = UiAnim.Lerp(0.85, 1, t);
+            Card.Opacity = Math.Min(1, t * 2.4);
+            _translate.Y = UiAnim.Lerp(72, 0, t);
+            var s = UiAnim.Lerp(0.9, 1, t);
             _scale.ScaleX = _scale.ScaleY = s;
-        }, UiAnim.Ease.BackOut(0.4));
+        }, t => UiAnim.Ease.Spring(t, 6.0, 12.5));
 
         Dispatcher.UIThread.Post(() =>
         {
@@ -80,6 +81,15 @@ public partial class ReminderWindow : Window
         if (_stopwatch == null) return;
         var left = Math.Max(0, _duration - _stopwatch.Elapsed.TotalSeconds);
         CountdownText.Text = $"{Math.Ceiling(left):0} 秒后关闭";
+
+        // 最后 3 秒：文字转暖色，提示即将自动收起
+        if (!_closing)
+        {
+            CountdownText.Foreground = left <= 3
+                ? new SolidColorBrush(Color.Parse("#FFB86B"))
+                : new SolidColorBrush(Color.Parse("#808086"));
+        }
+
         if (left <= 0 && !_closing)
         {
             _closing = true;

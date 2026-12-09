@@ -4,42 +4,107 @@
         Title="软件更新 · DutyIsland" Width="520" Height="480"
         WindowStartupLocation="CenterScreen" Background="#1C1C1E" CanResize="False">
 
-    <Grid RowDefinitions="*,Auto" Margin="30,26">
-        <StackPanel Grid.Row="0" Spacing="16">
-            <StackPanel Orientation="Horizontal" Spacing="10">
-                <Border Background="#2C3A5C" CornerRadius="8" Padding="10,4">
-                    <TextBlock Name="CurrentVerText" FontSize="12" Foreground="#BFE0FF" />
+    <Window.Styles>
+        <Style Selector="Button.up-ghost">
+            <Setter Property="Background" Value="#2C2C31" />
+            <Setter Property="Foreground" Value="#DCDCE0" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.18" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.up-ghost:pointerover">
+            <Setter Property="Background" Value="#3A3A41" />
+        </Style>
+        <Style Selector="Button.up-primary">
+            <Setter Property="Background" Value="#5B8DEF" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.18" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.up-primary:pointerover">
+            <Setter Property="Background" Value="#709AF2" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="1,*,Auto" Margin="0">
+        <Border Grid.Row="0" Height="1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#005B8DEF" Offset="0" />
+                    <GradientStop Color="#A65B8DEF" Offset="0.35" />
+                    <GradientStop Color="#557DD3FC" Offset="0.75" />
+                    <GradientStop Color="#007DD3FC" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <Grid Grid.Row="1" RowDefinitions="*,Auto" Margin="30,24,30,0" Name="Body">
+            <StackPanel Grid.Row="0" Spacing="16">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Border CornerRadius="8" Padding="10,4">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#31456B" Offset="0" />
+                                <GradientStop Color="#26314A" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <TextBlock Name="CurrentVerText" FontSize="12" Foreground="#BFE0FF" />
+                    </Border>
+                    <TextBlock Name="VersionText" FontSize="14" FontWeight="SemiBold" Foreground="#F5F5F7" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <TextBlock Name="TitleText" FontSize="13" Foreground="#DCDCE0" TextWrapping="Wrap" />
+
+                <Border CornerRadius="11" Padding="1" ClipToBounds="True">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0.7,1">
+                            <GradientStop Color="#3A4C6E" Offset="0" />
+                            <GradientStop Color="#26262B" Offset="0.5" />
+                            <GradientStop Color="#26262B" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border Background="#212124" CornerRadius="10" Padding="14">
+                        <ScrollViewer MaxHeight="180">
+                            <TextBlock Name="ChangelogBox" FontSize="12" Foreground="#C8C8CE" TextWrapping="Wrap" />
+                        </ScrollViewer>
+                    </Border>
                 </Border>
-                <TextBlock Name="VersionText" FontSize="14" FontWeight="SemiBold" Foreground="#F5F5F7" VerticalAlignment="Center" />
+
+                <TextBlock Name="MetaText" FontSize="11" Foreground="#808086" />
+
+                <StackPanel Name="ProgressPanel" Spacing="8" IsVisible="False">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Name="StatusText" Text="准备更新…" FontSize="12" Foreground="#7DD3FC" />
+                        <TextBlock Name="PercentText" Text="0%" FontSize="12" Foreground="#7DD3FC" Grid.Column="1" />
+                    </Grid>
+                    <Border Height="8" Background="#2A2A30" CornerRadius="4" ClipToBounds="True"
+                            BorderBrush="#14FFFFFF" BorderThickness="1">
+                        <Border Name="ProgressFill" Height="8" Width="0" CornerRadius="4" HorizontalAlignment="Left">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#4C7DE8" Offset="0" />
+                                    <GradientStop Color="#6E9CFF" Offset="0.6" />
+                                    <GradientStop Color="#A8C8FF" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                    </Border>
+                    <TextBlock Name="SpeedText" FontSize="11" Foreground="#808086" />
+                </StackPanel>
             </StackPanel>
+        </Grid>
 
-            <TextBlock Name="TitleText" FontSize="13" Foreground="#DCDCE0" TextWrapping="Wrap" />
-
-            <Border Background="#242426" CornerRadius="10" Padding="14">
-                <ScrollViewer MaxHeight="180">
-                    <TextBlock Name="ChangelogBox" FontSize="12" Foreground="#C8C8CE" TextWrapping="Wrap" />
-                </ScrollViewer>
-            </Border>
-
-            <TextBlock Name="MetaText" FontSize="11" Foreground="#808086" />
-
-            <StackPanel Name="ProgressPanel" Spacing="8" IsVisible="False">
-                <Grid ColumnDefinitions="*,Auto">
-                    <TextBlock Name="StatusText" Text="准备更新…" FontSize="12" Foreground="#7DD3FC" />
-                    <TextBlock Name="PercentText" Text="0%" FontSize="12" Foreground="#7DD3FC" Grid.Column="1" />
-                </Grid>
-                <Border Height="8" Background="#2C2C2E" CornerRadius="4" ClipToBounds="True">
-                    <Border Name="ProgressFill" Height="8" Width="0" Background="#5B8DEF" CornerRadius="4" HorizontalAlignment="Left" />
-                </Border>
-                <TextBlock Name="SpeedText" FontSize="11" Foreground="#808086" />
-            </StackPanel>
-        </StackPanel>
-
-        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
-            <Button Name="LaterBtn" Content="稍后再说" Width="100" Height="36" CornerRadius="8"
-                    Background="#2C2C2E" Foreground="#DCDCE0" Click="Later_Click" />
-            <Button Name="UpdateBtn" Content="立即更新" Width="110" Height="36" CornerRadius="8"
-                    Background="#5B8DEF" Foreground="White" FontWeight="SemiBold" Click="Update_Click" />
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="30,18,30,24">
+            <Button Name="LaterBtn" Content="稍后再说" Width="100" Height="36" Classes="up-ghost" Click="Later_Click" />
+            <Button Name="UpdateBtn" Content="立即更新" Width="110" Height="36" Classes="up-primary" Click="Update_Click" />
         </StackPanel>
     </Grid>
 </Window>

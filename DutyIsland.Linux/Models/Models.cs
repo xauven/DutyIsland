@@ -120,6 +120,21 @@ public class DutyConfig
     // ===== 新增：动画开关 =====
     public bool AnimationsEnabled { get; set; } = true;
 
+    /// <summary>灵动岛整体缩放比例（兼容旧配置，宽度未单独设置时回退到它）</summary>
+    public double IslandScale { get; set; } = 1.0;
+
+    /// <summary>灵动岛横向缩放（0.6 ~ 2.0），1 = 原始宽度</summary>
+    public double IslandWidthScale { get; set; } = 0;
+
+    /// <summary>灵动岛纵向缩放（0.7 ~ 2.0），1 = 原始高度</summary>
+    public double IslandHeightScale { get; set; } = 0;
+
+    /// <summary>实际生效的横向缩放</summary>
+    public double EffectiveWidthScale => IslandWidthScale > 0 ? IslandWidthScale : (IslandScale > 0 ? IslandScale : 1);
+
+    /// <summary>实际生效的纵向缩放</summary>
+    public double EffectiveHeightScale => IslandHeightScale > 0 ? IslandHeightScale : (IslandScale > 0 ? IslandScale : 1);
+
     // ===== 首次启动向导是否已完成 =====
     public bool SetupCompleted { get; set; } = false;
 

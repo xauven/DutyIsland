@@ -11,10 +11,7 @@ public static class StartupService
 {
     private const string DesktopFileName = "dutyisland.desktop";
 
-    private static string DesktopFileDir =>
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "autostart");
+    private static string DesktopFileDir => Path.Combine(Paths.ConfigRoot, "autostart");
 
     private static string DesktopFilePath => Path.Combine(DesktopFileDir, DesktopFileName);
 

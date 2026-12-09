@@ -28,12 +28,15 @@ public partial class DetailWindow : Window
         {
             var card = new Border
             {
-                Background = new SolidColorBrush(Color.Parse("#2C2C2E")),
+                Background = new SolidColorBrush(Color.Parse("#303036")),
                 CornerRadius = new CornerRadius(12),
                 Padding = new Thickness(14, 8),
                 Margin = new Thickness(0, 0, 8, 8),
+                BorderThickness = new Thickness(1),
+                BorderBrush = new SolidColorBrush(Color.Parse("#22FFFFFF")),
                 Child = new TextBlock { Text = s.Name, FontSize = 13, Foreground = Brushes.White }
             };
+            card.Classes.Add("student-chip");
             StudentPanel.Children.Add(card);
             animatedCards.Add(card);
         }
@@ -46,7 +49,15 @@ public partial class DetailWindow : Window
                 ? dutyToday.Students[i % dutyToday.Students.Count].Name : "—";
 
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("40,110,*") };
-            grid.Children.Add(new TextBlock { Text = task.Icon, FontSize = 20, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
+            var iconText = new TextBlock
+            {
+                Text = string.IsNullOrWhiteSpace(task.Icon) ? "·" : task.Icon,
+                FontSize = 18,
+                Width = 30,
+                TextAlignment = Avalonia.Media.TextAlignment.Left,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+            };
+            grid.Children.Add(iconText);
             var name = new TextBlock { Text = task.Name, FontSize = 13, Foreground = new SolidColorBrush(Color.Parse("#A1A1A6")), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
             Grid.SetColumn(name, 1);
             grid.Children.Add(name);
@@ -56,9 +67,11 @@ public partial class DetailWindow : Window
 
             var card = new Border
             {
-                Background = new SolidColorBrush(Color.Parse("#2C2C2E")),
+                Background = new SolidColorBrush(Color.Parse("#2C2C31")),
                 CornerRadius = new CornerRadius(14),
                 Padding = new Thickness(16, 12),
+                BorderThickness = new Thickness(1),
+                BorderBrush = new SolidColorBrush(Color.Parse("#1AFFFFFF")),
                 Child = grid
             };
             TaskPanel.Children.Add(card);
@@ -70,18 +83,31 @@ public partial class DetailWindow : Window
             ? string.Join("、", tomorrow.Students.Select(s => s.Name))
             : "明日休息";
 
+        // 标题区先落位，卡片随后错峰上浮
+        HeaderBlock.Opacity = 0;
+        UiAnim.Run(TimeSpan.FromMilliseconds(320), t => HeaderBlock.Opacity = t, UiAnim.Ease.CubicOut);
+
         for (var i = 0; i < animatedCards.Count; i++)
         {
             var card = animatedCards[i];
             card.Opacity = 0;
-            var translate = new TranslateTransform { Y = 15 };
+            var translate = new TranslateTransform { Y = 18 };
             card.RenderTransform = translate;
-            UiAnim.Run(TimeSpan.FromMilliseconds(400), t =>
+            UiAnim.Run(TimeSpan.FromMilliseconds(460), t =>
             {
-                card.Opacity = t;
-                translate.Y = UiAnim.Lerp(15, 0, t);
-            }, UiAnim.Ease.CubicOut, i * 60);
+                card.Opacity = Math.Min(1, t * 1.6);
+                translate.Y = UiAnim.Lerp(18, 0, t);
+            }, UiAnim.Ease.SpringSoft, i * 55);
         }
+
+        TomorrowCard.Opacity = 0;
+        var tomorrowShift = new TranslateTransform { Y = 14 };
+        TomorrowCard.RenderTransform = tomorrowShift;
+        UiAnim.Run(TimeSpan.FromMilliseconds(480), t =>
+        {
+            TomorrowCard.Opacity = Math.Min(1, t * 1.6);
+            tomorrowShift.Y = UiAnim.Lerp(14, 0, t);
+        }, UiAnim.Ease.SpringSoft, animatedCards.Count * 55 + 40);
     }
 
 }

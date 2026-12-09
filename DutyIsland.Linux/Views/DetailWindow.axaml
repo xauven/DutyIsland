@@ -4,29 +4,69 @@
         Title="今日值日 · DutyIsland" Width="520" Height="560"
         WindowStartupLocation="CenterScreen" Background="#1C1C1E" CanResize="False">
 
-    <ScrollViewer Padding="28,24">
-        <StackPanel Spacing="18">
-            <StackPanel Spacing="4">
-                <TextBlock Text="今日值日" FontSize="22" FontWeight="SemiBold" Foreground="#F5F5F7" />
-                <TextBlock Name="DateText" FontSize="12" Foreground="#A1A1A6" />
-            </StackPanel>
+    <Window.Styles>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#B9BBC2" />
+            <Setter Property="LetterSpacing" Value="0.4" />
+        </Style>
+        <Style Selector="Border.student-chip">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.16" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.student-chip:pointerover">
+            <Setter Property="Background" Value="#38383D" />
+        </Style>
+    </Window.Styles>
 
-            <StackPanel Spacing="8">
-                <TextBlock Text="值日生" FontSize="13" Foreground="#F5F5F7" />
-                <WrapPanel Name="StudentPanel" />
-            </StackPanel>
+    <Grid RowDefinitions="1,*">
+        <Border Grid.Row="0" Height="1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#005B8DEF" Offset="0" />
+                    <GradientStop Color="#A65B8DEF" Offset="0.35" />
+                    <GradientStop Color="#557DD3FC" Offset="0.75" />
+                    <GradientStop Color="#007DD3FC" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
 
-            <StackPanel Spacing="8">
-                <TextBlock Text="任务分配" FontSize="13" Foreground="#F5F5F7" />
-                <StackPanel Name="TaskPanel" Spacing="8" />
-            </StackPanel>
-
-            <Border Background="#242426" CornerRadius="12" Padding="16,12" Name="TomorrowCard">
-                <StackPanel Spacing="4">
-                    <TextBlock Text="明日预览" FontSize="12" Foreground="#A1A1A6" />
-                    <TextBlock Name="TomorrowText" FontSize="14" Foreground="#F5F5F7" />
+        <ScrollViewer Grid.Row="1" Padding="28,24">
+            <StackPanel Spacing="18">
+                <StackPanel Spacing="5" Name="HeaderBlock">
+                    <TextBlock Text="今日值日" FontSize="22" FontWeight="SemiBold" Foreground="#F5F5F7" />
+                    <TextBlock Name="DateText" FontSize="12" Foreground="#A1A1A6" />
                 </StackPanel>
-            </Border>
-        </StackPanel>
-    </ScrollViewer>
+
+                <StackPanel Spacing="8">
+                    <TextBlock Text="值日生" Classes="section" />
+                    <WrapPanel Name="StudentPanel" />
+                </StackPanel>
+
+                <StackPanel Spacing="8">
+                    <TextBlock Text="任务分配" Classes="section" />
+                    <StackPanel Name="TaskPanel" Spacing="8" />
+                </StackPanel>
+
+                <Border CornerRadius="13" Padding="1" Name="TomorrowCard" ClipToBounds="True">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0.7,1">
+                            <GradientStop Color="#3F5C93" Offset="0" />
+                            <GradientStop Color="#2A2A2F" Offset="0.55" />
+                            <GradientStop Color="#28282C" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border Background="#232326" CornerRadius="12" Padding="16,12">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="明日预览" FontSize="12" Foreground="#A1A1A6" />
+                            <TextBlock Name="TomorrowText" FontSize="14" Foreground="#F5F5F7" />
+                        </StackPanel>
+                    </Border>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </Window>

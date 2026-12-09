@@ -30,6 +30,20 @@ public partial class UpdateWindow : Window
         MetaText.Text = $"发布于 {info.PublishedAt}   ·   {(info.Size / 1024.0 / 1024.0):F1} MB" +
                         (info.Force ? "   ·   强制更新" : "");
         if (info.Force) LaterBtn.IsVisible = false;
+
+        Body.Opacity = 0;
+        var shift = new Avalonia.Media.TranslateTransform { Y = 14 };
+        Body.RenderTransform = shift;
+        UiAnim.Run(TimeSpan.FromMilliseconds(360), t =>
+        {
+            Body.Opacity = Math.Min(1, t * 1.8);
+            shift.Y = UiAnim.Lerp(14, 0, t);
+        }, UiAnim.Ease.CubicOut);
+        UiAnim.Run(TimeSpan.FromMilliseconds(420), t =>
+        {
+            UpdateBtn.Opacity = Math.Min(1, t * 1.5);
+            LaterBtn.Opacity = Math.Min(1, t * 1.5);
+        }, UiAnim.Ease.CubicOut, 120);
     }
 
 
