@@ -54,6 +54,8 @@ button{cursor:pointer}
 .sync-badge.ok{color:var(--ok);background:#eaf7ee}
 .sync-badge.err{color:var(--danger);background:#fdecec}
 .icon-btn{border:0;background:#f0f1f3;color:var(--muted);width:32px;height:32px;border-radius:9px;font-size:17px;line-height:1}
+.logout-btn{border:0;background:#f0f1f3;color:var(--muted);padding:7px 12px;border-radius:9px;font-size:12px;line-height:1;white-space:nowrap;cursor:pointer}
+.logout-btn:active{background:#e2e4e8}
 
 /* 今日卡片 */
 .today-card{margin:14px;padding:18px;border-radius:18px;color:#fff;

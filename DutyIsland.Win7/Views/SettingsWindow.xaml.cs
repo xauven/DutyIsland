@@ -1,3 +1,4 @@
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Animation;
@@ -125,10 +126,21 @@ public partial class SettingsWindow : Window
         }
         SyncLoginBtn.IsEnabled = SyncRegisterBtn.IsEnabled = false;
         SyncHint.Text = "正在登录并同步...";
-        var (ok, msg) = await _sync.LoginAsync(SyncUser, SyncPass);
-        SyncHint.Text = msg;
-        SyncLoginBtn.IsEnabled = SyncRegisterBtn.IsEnabled = true;
-        RefreshSyncState();
+        try
+        {
+            var (ok, msg) = await _sync.LoginAsync(SyncUser, SyncPass);
+            SyncHint.Text = msg;
+            if (ok) _vm.ReloadFromConfig();
+        }
+        catch (Exception ex)
+        {
+            SyncHint.Text = "登录失败：" + ex.Message;
+        }
+        finally
+        {
+            SyncLoginBtn.IsEnabled = SyncRegisterBtn.IsEnabled = true;
+            RefreshSyncState();
+        }
     }
 
     private async void SyncRegister_Click(object sender, RoutedEventArgs e)
@@ -141,27 +153,53 @@ public partial class SettingsWindow : Window
         }
         SyncLoginBtn.IsEnabled = SyncRegisterBtn.IsEnabled = false;
         SyncHint.Text = "正在注册...";
-        var (ok, msg) = await _sync.RegisterAsync(SyncUser, SyncPass);
-        SyncHint.Text = msg;
-        SyncLoginBtn.IsEnabled = SyncRegisterBtn.IsEnabled = true;
-        RefreshSyncState();
+        try
+        {
+            var (ok, msg) = await _sync.RegisterAsync(SyncUser, SyncPass);
+            SyncHint.Text = msg;
+            if (ok) _vm.ReloadFromConfig();
+        }
+        catch (Exception ex)
+        {
+            SyncHint.Text = "注册失败：" + ex.Message;
+        }
+        finally
+        {
+            SyncLoginBtn.IsEnabled = SyncRegisterBtn.IsEnabled = true;
+            RefreshSyncState();
+        }
     }
 
     private async void SyncNow_Click(object sender, RoutedEventArgs e)
     {
         if (_sync == null) return;
         SyncStateLabel.Text = "正在同步...";
-        var (ok, msg) = await _sync.SyncNowAsync();
-        SyncStateLabel.Text = msg;
+        try
+        {
+            var (ok, msg) = await _sync.SyncNowAsync();
+            SyncStateLabel.Text = msg;
+            if (ok) _vm.ReloadFromConfig();
+        }
+        catch (Exception ex)
+        {
+            SyncStateLabel.Text = "同步失败：" + ex.Message;
+        }
     }
 
     private async void SyncPull_Click(object sender, RoutedEventArgs e)
     {
         if (_sync == null) return;
         SyncStateLabel.Text = "正在拉取...";
-        var (ok, msg) = await _sync.PullAsync();
-        SyncStateLabel.Text = msg;
-        if (ok) _vm.ReloadFromConfig();
+        try
+        {
+            var (ok, msg) = await _sync.PullAsync(force: true);
+            SyncStateLabel.Text = msg;
+            if (ok) _vm.ReloadFromConfig();
+        }
+        catch (Exception ex)
+        {
+            SyncStateLabel.Text = "拉取失败：" + ex.Message;
+        }
     }
 
     private void SyncLogout_Click(object sender, RoutedEventArgs e)

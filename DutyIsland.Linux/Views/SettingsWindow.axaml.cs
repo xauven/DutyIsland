@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -14,18 +15,48 @@ public partial class SettingsWindow : Window
 {
     private readonly StackPanel[] _pages;
     private UiAnim.Cancellable? _pageAnim;
+    private readonly SyncService? _sync;
+    private readonly ConfigService _config;
+    private readonly WeatherService _weather;
 
-    public SettingsWindow(ConfigService config, WeatherService weather)
+    public SettingsWindow(ConfigService config, WeatherService weather, SyncService? sync = null)
     {
         InitializeComponent();
+        _config = config;
+        _weather = weather;
         DataContext = new SettingsViewModel(config, weather);
+        _sync = sync;
+        if (_sync != null) _sync.StateChanged += RefreshSyncUi;
 
-        _pages = new[] { PageBasic, PageStudents, PageGroups, PageTasks, PageWeather, PageReminder, PageAbout };
+        _pages = new[] { PageBasic, PageStudents, PageGroups, PageTasks, PageWeather, PageReminder, PageSync, PageAbout };
         NavList.SelectionChanged += (_, _) => ShowPage(NavList.SelectedIndex);
 
         Opened += (_, _) => PlayWindowEntrance();
 
         ShowPage(0, animate: false);
+        RefreshSyncUi();
+    }
+
+    /// <summary>从托盘「云同步」入口打开时直接定位到云同步页。</summary>
+    public void ShowSyncPage()
+    {
+        NavList.SelectedIndex = 6;
+    }
+
+    private void RefreshSyncUi()
+    {
+        var loggedIn = _sync?.IsLoggedIn == true;
+        SyncLoginPanel.IsVisible = !loggedIn;
+        SyncLoggedInPanel.IsVisible = loggedIn;
+        if (!loggedIn) return;
+        SyncUserLabel.Text = _sync!.Username;
+        SyncStatusLabel.Text = _sync.Status;
+    }
+
+    /// <summary>同步后用最新配置重建界面模型，避免设置页显示的还是旧数据。</summary>
+    private void ReloadViewModel()
+    {
+        DataContext = new SettingsViewModel(_config, _weather);
     }
 
     /// <summary>窗口整体：从 0.97 轻微放大 + 淡入，避免生硬弹出。</summary>
@@ -92,5 +123,107 @@ public partial class SettingsWindow : Window
         if (DataContext is SettingsViewModel vm && !string.IsNullOrWhiteSpace(vm.NewStudentName))
             vm.AddStudentCommand.Execute(null);
         e.Handled = true;
+    }
+
+    private async void SyncLogin_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_sync == null) return;
+        var u = SyncUser.Text?.Trim() ?? string.Empty;
+        var p = SyncPass.Text ?? string.Empty;
+        if (string.IsNullOrEmpty(u) || string.IsNullOrEmpty(p)) { SyncMsg.Text = "请填写用户名和密码"; return; }
+        SyncLoginBtn.IsEnabled = SyncRegisterBtn.IsEnabled = false;
+        SyncMsg.Text = "登录中...";
+        try
+        {
+            var r = await _sync.LoginAsync(u, p);
+            SyncMsg.Text = r.msg;
+            if (r.ok) { SyncPass.Text = string.Empty; ReloadViewModel(); }
+        }
+        catch (Exception ex)
+        {
+            SyncMsg.Text = "登录失败：" + ex.Message;
+        }
+        finally
+        {
+            SyncLoginBtn.IsEnabled = SyncRegisterBtn.IsEnabled = true;
+            RefreshSyncUi();
+        }
+    }
+
+    private async void SyncRegister_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_sync == null) return;
+        var u = SyncUser.Text?.Trim() ?? string.Empty;
+        var p = SyncPass.Text ?? string.Empty;
+        if (string.IsNullOrEmpty(u) || string.IsNullOrEmpty(p)) { SyncMsg.Text = "请填写用户名和密码"; return; }
+        SyncLoginBtn.IsEnabled = SyncRegisterBtn.IsEnabled = false;
+        SyncMsg.Text = "注册中...";
+        try
+        {
+            var r = await _sync.RegisterAsync(u, p);
+            SyncMsg.Text = r.msg;
+            if (r.ok) { SyncPass.Text = string.Empty; ReloadViewModel(); }
+        }
+        catch (Exception ex)
+        {
+            SyncMsg.Text = "注册失败：" + ex.Message;
+        }
+        finally
+        {
+            SyncLoginBtn.IsEnabled = SyncRegisterBtn.IsEnabled = true;
+            RefreshSyncUi();
+        }
+    }
+
+    private async void SyncNow_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_sync == null) return;
+        SyncNowBtn.IsEnabled = false;
+        SyncStatusMsg.Text = "同步中...";
+        try
+        {
+            var r = await _sync.SyncNowAsync();
+            SyncStatusMsg.Text = r.msg;
+            if (r.ok) ReloadViewModel();
+        }
+        catch (Exception ex)
+        {
+            SyncStatusMsg.Text = "同步失败：" + ex.Message;
+        }
+        finally
+        {
+            RefreshSyncUi();
+            SyncNowBtn.IsEnabled = true;
+        }
+    }
+
+    private async void SyncPull_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_sync == null) return;
+        SyncPullBtn.IsEnabled = false;
+        SyncStatusMsg.Text = "拉取中...";
+        try
+        {
+            var r = await _sync.PullAsync(force: true);
+            SyncStatusMsg.Text = r.msg;
+            if (r.ok) ReloadViewModel();
+        }
+        catch (Exception ex)
+        {
+            SyncStatusMsg.Text = "拉取失败：" + ex.Message;
+        }
+        finally
+        {
+            RefreshSyncUi();
+            SyncPullBtn.IsEnabled = true;
+        }
+    }
+
+    private void SyncLogout_Click(object? sender, RoutedEventArgs e)
+    {
+        _sync?.Logout();
+        SyncMsg.Text = string.Empty;
+        SyncStatusMsg.Text = string.Empty;
+        RefreshSyncUi();
     }
 }

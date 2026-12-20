@@ -21,8 +21,13 @@ public partial class App : Application
     private static ReminderWindow? _reminderWindow;
     private static DispatcherTimer? _reminderTimer;
     private static DispatcherTimer? _weatherTimer;
+    private static DispatcherTimer? _syncTimer;
+    private static DispatcherTimer? _syncDebounceTimer;
+    private static SyncService? _syncService;
     private static string _lastReminderDate = string.Empty;
     private static bool _updateChecking;
+
+    public static SyncService? Sync => _syncService;
 
     private static readonly object SettingsLock = new();
     private static readonly object DetailLock = new();
@@ -41,6 +46,7 @@ public partial class App : Application
             _dutyService = new DutyService(_configService);
             _weatherService = new WeatherService();
             _weatherService.LoadCache();
+            _syncService = new SyncService(_configService);
 
             var args = desktop.Args ?? Array.Empty<string>();
             bool debugMode = args.Contains("--settings") || args.Contains("--reminder") || args.Contains("--update");
@@ -54,6 +60,7 @@ public partial class App : Application
             SetupTray(desktop);
             SetupWeather();
             SetupReminder();
+            SetupSync();
 
             if (args.Contains("--settings")) OpenSettings();
             if (args.Contains("--reminder")) ShowReminder();
@@ -70,6 +77,8 @@ public partial class App : Application
 
     private static void Cleanup()
     {
+        _syncTimer?.Stop();
+        _syncDebounceTimer?.Stop();
         _trayIcon?.Dispose();
         _trayIcon = null;
     }
@@ -87,7 +96,8 @@ public partial class App : Application
         menu.Add(new NativeMenuItem("显示/隐藏灵动岛") { Command = new RelayCommand(ToggleIsland) });
         menu.Add(new NativeMenuItem("立即提醒") { Command = new RelayCommand(ShowReminder) });
         menu.Add(new NativeMenuItem("检查更新") { Command = new RelayCommand(() => _ = CheckForUpdatesAsync(true)) });
-        menu.Add(new NativeMenuItem("设置...") { Command = new RelayCommand(OpenSettings) });
+        menu.Add(new NativeMenuItem("云同步...") { Command = new RelayCommand(() => OpenSettings(syncPage: true)) });
+        menu.Add(new NativeMenuItem("设置...") { Command = new RelayCommand(() => OpenSettings()) });
         menu.Add(new NativeMenuItemSeparator());
         menu.Add(new NativeMenuItem("退出") { Command = new RelayCommand(() => desktop.Shutdown()) });
         _trayIcon.Menu = menu;
@@ -107,6 +117,36 @@ public partial class App : Application
         var cfg = _configService.Config;
         var city = cfg.WeatherAutoLocate ? null : cfg.WeatherCity;
         await _weatherService.RefreshAsync(city, cfg.WeatherAutoLocate);
+    }
+
+    /// <summary>
+    /// 云同步：已登录时每 10 秒轮询一次；本机配置变化后 2 秒防抖上传。
+    /// </summary>
+    private static void SetupSync()
+    {
+        if (_syncService == null || _configService == null) return;
+
+        if (_syncService.IsLoggedIn)
+            _ = _syncService.PollOnceAsync();
+
+        _syncTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+        _syncTimer.Tick += (_, _) => _ = _syncService.PollOnceAsync();
+        _syncTimer.Start();
+
+        _syncDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        _syncDebounceTimer.Tick += (_, _) =>
+        {
+            _syncDebounceTimer!.Stop();
+            if (_syncService.IsLoggedIn) _ = _syncService.PushAsync();
+        };
+        _configService.ConfigChanged += () =>
+        {
+            if (_syncService.IsLoggedIn)
+            {
+                _syncDebounceTimer.Stop();
+                _syncDebounceTimer.Start();
+            }
+        };
     }
 
     private static void SetupReminder()
@@ -266,17 +306,18 @@ public partial class App : Application
         welcome.Show();
     }
 
-    public static void OpenSettings()
+    public static void OpenSettings(bool syncPage = false)
     {
         lock (SettingsLock)
         {
             if (_settingsWindow == null)
             {
                 if (_configService == null) return;
-                _settingsWindow = new SettingsWindow(_configService, _weatherService!);
+                _settingsWindow = new SettingsWindow(_configService, _weatherService!, _syncService);
                 _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             }
         }
+        if (syncPage) _settingsWindow!.ShowSyncPage();
         if (!_settingsWindow!.IsVisible) _settingsWindow.Show();
         _settingsWindow.Activate();
     }

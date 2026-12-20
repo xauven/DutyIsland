@@ -196,8 +196,8 @@ public class SyncService
         var name = doc.RootElement.GetProperty("username").GetString() ?? username;
         _token = token; _username = name; _lastRev = 0;
         SaveAuth();
-        // 登录先拉取云端配置覆盖本机
-        var pull = await PullAsync();
+        // 登录先强制拉取云端配置覆盖本机（以云端为准）
+        var pull = await PullAsync(force: true);
         if (pull.ok)
         {
             Status = "已连接"; StateChanged?.Invoke();
@@ -230,19 +230,32 @@ public class SyncService
         {
             var doc = await PostJson("/config", new { config = _config.Config }, _token);
             if (!Ok(doc)) { LastError = Err(doc); return (false, LastError); }
-            _lastRev = doc!.RootElement.GetProperty("rev").GetInt32();
+            // 服务端可能返回异常结构，解析必须容错，绝不能让异常冒泡到 async void 事件处理器
+            var rev = 0;
+            try
+            {
+                if (doc!.RootElement.TryGetProperty("rev", out var revEl))
+                    rev = revEl.ValueKind == JsonValueKind.Number && revEl.TryGetInt32(out var rv) ? rv : rev;
+            }
+            catch { /* 解析失败就用旧 rev，不影响上传结果 */ }
+            _lastRev = rev;
             SaveAuth();
             SaveFingerprint(fp);
             Status = "已同步 · " + DateTime.Now.ToString("HH:mm:ss");
             LastError = string.Empty;
-            StateChanged?.Invoke();
+            SafeRaiseStateChanged();
             return (true, "已上传到云端");
+        }
+        catch (Exception ex)
+        {
+            LastError = "同步异常：" + ex.Message;
+            return (false, LastError);
         }
         finally { lock (_syncLock) { _syncing = false; } }
     }
 
-    /// <summary>从云端拉取配置并应用到本机</summary>
-    public async Task<(bool ok, string msg)> PullAsync()
+    /// <summary>从云端拉取配置并应用到本机。force=true 时忽略 rev 比较，强制用云端覆盖。</summary>
+    public async Task<(bool ok, string msg)> PullAsync(bool force = false)
     {
         if (!IsLoggedIn) return (false, "请先登录");
         lock (_syncLock) { if (_syncing) return (true, "同步进行中"); _syncing = true; }
@@ -251,11 +264,20 @@ public class SyncService
             var doc = await GetJson("/config", _token);
             if (!Ok(doc)) { LastError = Err(doc); return (false, LastError); }
             var root = doc!.RootElement;
-            var rev = root.GetProperty("rev").GetInt32();
-            var cfgEl = root.GetProperty("config");
-            var remote = JsonSerializer.Deserialize<DutyConfig>(cfgEl.GetRawText(), JsonOpts);
 
-            if (rev > _lastRev && remote != null)
+            // 服务端返回结构必须逐项校验：缺字段/类型不对时安全降级，绝不抛异常
+            var rev = 0;
+            if (root.TryGetProperty("rev", out var revEl) && revEl.ValueKind == JsonValueKind.Number)
+                revEl.TryGetInt32(out rev);
+
+            DutyConfig? remote = null;
+            if (root.TryGetProperty("config", out var cfgEl) && cfgEl.ValueKind == JsonValueKind.Object)
+            {
+                try { remote = JsonSerializer.Deserialize<DutyConfig>(cfgEl.GetRawText(), JsonOpts); }
+                catch (Exception ex) { LastError = "配置解析失败：" + ex.Message; return (false, LastError); }
+            }
+
+            if ((force || rev > _lastRev) && remote != null)
             {
                 _config.ApplyRemote(remote);       // 静默写盘，不触发 ConfigChanged
                 SaveFingerprint(Fingerprint(remote));
@@ -263,14 +285,14 @@ public class SyncService
                 SaveAuth();
                 LastError = string.Empty;
                 Status = "已同步 · " + DateTime.Now.ToString("HH:mm:ss");
-                StateChanged?.Invoke();
+                SafeRaiseStateChanged();
                 // 通知界面刷新（灵动岛、详情窗口等订阅 ConfigChanged）
-                _config.NotifyConfigChanged();
+                SafeRaiseConfigChanged();
                 return (true, "已拉取云端最新数据");
             }
 
             // 云端为空但 rev=0：把本机配置推上去作为初始版本
-            if (rev == 0 && _lastRev == 0)
+            if (rev == 0 && _lastRev == 0 && remote != null)
             {
                 var fpNow = Fingerprint(_config.Config);
                 if (LoadFingerprint() != fpNow)
@@ -281,8 +303,13 @@ public class SyncService
             }
 
             Status = "已是最新 · " + DateTime.Now.ToString("HH:mm:ss");
-            StateChanged?.Invoke();
+            SafeRaiseStateChanged();
             return (true, "已是最新");
+        }
+        catch (Exception ex)
+        {
+            LastError = "同步异常：" + ex.Message;
+            return (false, LastError);
         }
         finally { lock (_syncLock) { _syncing = false; } }
     }
@@ -298,14 +325,54 @@ public class SyncService
             await PullAsync();
     }
 
-    /// <summary>手动立即同步：先上传本地改动，再拉取云端</summary>
+    /// <summary>
+    /// 手动立即同步：先拉取云端最新，再上传本地改动。
+    /// 顺序很关键——先拉保证手机等设备的改动能落到本机；
+    /// 拉取会更新指纹，若本地本就有改动，随后的 Push 仍会上传。
+    /// </summary>
     public async Task<(bool ok, string msg)> SyncNowAsync()
     {
         if (!IsLoggedIn) return (false, "请先登录");
-        var up = await PushAsync();
-        if (!up.ok) return up;
+        string msg;
+        // 记录拉取前本地指纹：拉取后若本地曾被改动，需要把这些改动推回去
+        var localFpBefore = Fingerprint(_config.Config);
+        var savedFp = LoadFingerprint();
+        var localChangedBefore = localFpBefore != savedFp;
+
         var down = await PullAsync();
-        return down;
+        if (!down.ok) return down;
+        msg = down.msg;
+
+        // 拉取后若本地在运行期间发生了改动（自动保存），再上传
+        var fpAfter = Fingerprint(_config.Config);
+        if (fpAfter != LoadFingerprint())
+        {
+            var up = await PushAsync();
+            if (!up.ok) return up;
+            msg = "已同步（上传并拉取）";
+        }
+        else if (localChangedBefore)
+        {
+            // 本地改动已被拉取的云端版本覆盖（云端较新），符合 last-write-wins
+            msg = "已同步（以云端为准）";
+        }
+        return (true, msg);
+    }
+
+    #endregion
+
+    #region 安全事件触发（防止订阅者异常冒泡导致进程退出）
+
+    private void SafeRaiseStateChanged()
+    {
+        try { StateChanged?.Invoke(); }
+        catch (Exception ex) { LastError = "界面刷新异常：" + ex.Message; }
+    }
+
+    private void SafeRaiseConfigChanged()
+    {
+        try { _config.NotifyConfigChanged(); }
+        catch (Exception ex) { LastError = "配置刷新异常：" + ex.Message; }
     }
 
     #endregion

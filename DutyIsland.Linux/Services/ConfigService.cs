@@ -65,5 +65,24 @@ public class ConfigService
         }
     }
 
+    /// <summary>应用云端配置：静默写盘，不触发 ConfigChanged（避免同步循环）。</summary>
+    public void ApplyRemote(DutyConfig remote)
+    {
+        try
+        {
+            Directory.CreateDirectory(_configDir);
+            var json = JsonSerializer.Serialize(remote, JsonOptions);
+            File.WriteAllText(_configPath, json);
+            Config = remote;
+        }
+        catch
+        {
+            // 静默处理
+        }
+    }
+
+    /// <summary>手动广播配置变更（云同步拉取后通知界面刷新）。</summary>
+    public void NotifyConfigChanged() => ConfigChanged?.Invoke();
+
     public string ConfigPath => _configPath;
 }

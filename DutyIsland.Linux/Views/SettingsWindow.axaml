@@ -107,7 +107,7 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="20,24,16,20" Spacing="4">
                     <TextBlock Text="设置" FontSize="20" FontWeight="SemiBold" Foreground="#F5F5F7" />
-                    <TextBlock Text="DutyIsland v1.0.6" FontSize="11" Foreground="#808086" />
+                    <TextBlock Text="DutyIsland v1.0.7" FontSize="11" Foreground="#808086" />
                 </StackPanel>
                 <ListBox Name="NavList" Background="Transparent" BorderThickness="0" Margin="10,0"
                          SelectionMode="Single" SelectedIndex="0">
@@ -117,6 +117,7 @@
                     <ListBoxItem Content="值日任务" />
                     <ListBoxItem Content="天气与倒计日" />
                     <ListBoxItem Content="提醒与外观" />
+                    <ListBoxItem Content="云同步" />
                     <ListBoxItem Content="关于" />
                 </ListBox>
             </DockPanel>
@@ -306,11 +307,57 @@
                     <TextBlock Classes="hint" Text="宽度拉大 → 每项更宽松，适合并列显示多人；高度拉大 → 整条更醒目，适合挂在投影或大屏上。两个滑块都立即生效。" />
                 </StackPanel>
 
+                <!-- 云同步 -->
+                <StackPanel Name="PageSync" Spacing="16" IsVisible="False">
+                    <TextBlock Text="云同步" Classes="h2" />
+                    <TextBlock Classes="hint" Text="登录同一账号后，电脑、手机与本设备自动双向同步名单、分组、任务、倒计日、天气与提醒等全部配置。任一端修改，另一端约 10 秒内自动更新。" />
+
+                    <!-- 未登录：登录 / 注册 -->
+                    <Border Name="SyncLoginPanel" Background="#242426" CornerRadius="10" Padding="20" BorderBrush="#323236" BorderThickness="1">
+                        <StackPanel Spacing="14">
+                            <TextBlock Text="登录账号" FontWeight="SemiBold" Foreground="#F5F5F7" FontSize="13" />
+                            <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto" RowSpacing="12" ColumnSpacing="10">
+                                <TextBlock Grid.Row="0" Text="用户名" Classes="lbl" />
+                                <TextBox Grid.Row="0" Grid.Column="1" Name="SyncUser" Classes="field" Watermark="与电脑端 / 手机端相同" />
+                                <TextBlock Grid.Row="1" Text="密码" Classes="lbl" />
+                                <TextBox Grid.Row="1" Grid.Column="1" Name="SyncPass" Classes="field" PasswordChar="●" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button Name="SyncLoginBtn" Content="登录" Classes="accent" Click="SyncLogin_Click" />
+                                <Button Name="SyncRegisterBtn" Content="注册" Classes="mini" Click="SyncRegister_Click" />
+                            </StackPanel>
+                            <TextBlock Name="SyncMsg" Classes="hint" Foreground="#FFB4B4" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 已登录：状态与操作 -->
+                    <Border Name="SyncLoggedInPanel" Background="#242426" CornerRadius="10" Padding="20" BorderBrush="#323236" BorderThickness="1" IsVisible="False">
+                        <StackPanel Spacing="14">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="已登录：" Classes="lbl" />
+                                <TextBlock Name="SyncUserLabel" Text="" Foreground="#7DD3A0" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="状态：" Classes="lbl" />
+                                <TextBlock Name="SyncStatusLabel" Text="未登录" Foreground="#9A9AA0" FontSize="13" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button Name="SyncNowBtn" Content="立即同步" Classes="accent" Click="SyncNow_Click" />
+                                <Button Name="SyncPullBtn" Content="从云端拉取" Classes="mini" Click="SyncPull_Click" />
+                                <Button Name="SyncLogoutBtn" Content="退出登录" Classes="mini" Click="SyncLogout_Click" />
+                            </StackPanel>
+                            <TextBlock Name="SyncStatusMsg" Classes="hint" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Classes="hint" Text="提示：首次登录后，本机当前配置会自动上传为云端初始版本；之后以服务端最新修改为准。手机端可在 https://zr.xauven.top/m/ 打开或安装安卓 App。" />
+                </StackPanel>
+
                 <!-- 关于 -->
                 <StackPanel Name="PageAbout" Spacing="12" IsVisible="False">
                     <TextBlock Text="关于 DutyIsland" Classes="h2" />
                     <TextBlock Classes="hint" Text="班级值日灵动岛 —— 把值日安排、天气、倒计日安静地放在屏幕顶部。" />
-                    <TextBlock Classes="hint" Text="版本：v1.0.6" />
+                    <TextBlock Classes="hint" Text="版本：v1.0.7" />
                     <TextBlock Classes="hint" Text="官网：https://zr.xauven.top" />
                     <TextBlock Classes="hint" Text="源码：https://github.com/xauven/DutyIsland" />
                     <TextBlock Classes="hint" Text="仅供学习与班级内部使用。" />

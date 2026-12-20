@@ -7,6 +7,7 @@
   var USER_KEY = 'di_user';
   var FP_KEY = 'di_fp';
   var REV_KEY = 'di_rev';
+  var CACHE_KEY = 'di_config_cache';
 
   var token = localStorage.getItem(TOKEN_KEY) || '';
   var username = localStorage.getItem(USER_KEY) || '';
@@ -96,13 +97,37 @@
   function api(path, method, body) {
     var headers = { 'Content-Type': 'application/json' };
     if (token) headers['Authorization'] = 'Bearer ' + token;
+    // 超时保护：网络差时不要让请求无限挂起，避免误判为需要重新登录
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
     return fetch(API + path, {
       method: method || 'GET',
       headers: headers,
-      body: body ? JSON.stringify(body) : undefined
+      body: body ? JSON.stringify(body) : undefined,
+      signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) {
-      return r.json().catch(function () { throw new Error('服务器返回异常'); });
+      if (timer) clearTimeout(timer);
+      return r.json().catch(function () { throw new Error('服务器返回异常'); })
+        .then(function (d) { d._status = r.status; return d; });
+    }).catch(function (e) {
+      if (timer) clearTimeout(timer);
+      throw e;
     });
+  }
+
+  // 是否因 token 失效（401）而需要登出：只有服务端明确拒绝才登出，网络错误不登出
+  function isUnauthorized(d) {
+    return d && (d._status === 401 || /未登录|登录已过期/.test(d.error || ''));
+  }
+
+  function saveCache() {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(config)); } catch (e) {}
+  }
+  function loadCache() {
+    try {
+      var s = localStorage.getItem(CACHE_KEY);
+      return s ? normalize(JSON.parse(s)) : null;
+    } catch (e) { return null; }
   }
 
   function login(register) {
@@ -119,8 +144,11 @@
         localStorage.setItem(TOKEN_KEY, token);
         localStorage.setItem(USER_KEY, username);
         lastRev = 0; localStorage.setItem(REV_KEY, '0');
-        // 登录先拉云端，云端为空则用本机默认并上传
+        // 登录先确保有一份可用配置（缓存或默认），再拉云端覆盖
+        config = loadCache() || defaultConfig();
         return pull().then(function () {
+          if (!config) config = defaultConfig();
+          saveCache();
           enterApp();
           toast(register ? '注册成功' : '登录成功');
         });
@@ -158,13 +186,15 @@
     syncing = true; setBadge('上传中…');
     return api('/config', 'POST', { config: config })
       .then(function (d) {
+        if (isUnauthorized(d)) { logout(); return; }
         if (!d.ok) { setBadge('上传失败', 'err'); return; }
         lastRev = d.rev; lastFp = fp;
         localStorage.setItem(REV_KEY, String(lastRev));
         localStorage.setItem(FP_KEY, lastFp);
+        saveCache();
         setBadge('已同步 ' + nowTime(), 'ok');
       })
-      .catch(function () { setBadge('上传失败', 'err'); })
+      .catch(function () { setBadge('离线 · 改动待同步', 'err'); })
       .then(function () { syncing = false; });
   }
 
@@ -173,6 +203,7 @@
     syncing = true; setBadge('同步中…');
     return api('/config', 'GET')
       .then(function (d) {
+        if (isUnauthorized(d)) { logout(); return; }
         if (!d.ok) { setBadge('拉取失败', 'err'); return; }
         var rev = d.rev || 0;
         var remote = normalize(d.config);
@@ -181,6 +212,7 @@
           lastRev = rev; lastFp = fingerprint(config);
           localStorage.setItem(REV_KEY, String(lastRev));
           localStorage.setItem(FP_KEY, lastFp);
+          saveCache();
           renderAll();
           setBadge('已同步 ' + nowTime(), 'ok');
         } else if (rev === 0 && lastRev === 0) {
@@ -191,7 +223,7 @@
           setBadge('已是最新 ' + nowTime(), 'ok');
         }
       })
-      .catch(function () { setBadge('拉取失败', 'err'); })
+      .catch(function () { setBadge('离线 · 使用本机数据', 'err'); })
       .then(function () { syncing = false; });
   }
 
@@ -209,6 +241,7 @@
   // 本机编辑后：防抖上传
   function scheduleSave() {
     renderToday();
+    saveCache();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () { push(); }, 1200);
   }
@@ -463,15 +496,30 @@
   $('newTask').onkeydown = function (e) { if (e.key === 'Enter') $('addTaskBtn').click(); };
 
   // ---------- 启动 ----------
-  if (token) {
+  // 关键：本地已有 token 时，绝不因为一次网络请求失败就清掉登录状态。
+  // 先用缓存配置直接进入应用（离线也能看数据），再在后台尝试同步。
+  if (token && username) {
+    config = loadCache() || defaultConfig();
+    enterApp();
+    setBadge('同步中…');
     api('/config', 'GET')
       .then(function (d) {
-        if (d.ok) { config = normalize(d.config); lastRev = d.rev || 0; enterApp(); }
-        else { logout(); }
+        if (isUnauthorized(d)) { logout(); return; }  // 仅 token 真正失效才登出
+        if (d.ok) {
+          config = normalize(d.config);
+          lastRev = d.rev || 0;
+          lastFp = fingerprint(config);
+          localStorage.setItem(REV_KEY, String(lastRev));
+          localStorage.setItem(FP_KEY, lastFp);
+          saveCache();
+          renderAll();
+          setBadge('已同步 ' + nowTime(), 'ok');
+        } else {
+          setBadge('离线 · 使用本机数据', 'err');
+        }
       })
       .catch(function () {
-        // 离线：允许用本机缓存？手机端不缓存配置，提示重新登录
-        logout();
+        setBadge('离线 · 使用本机数据', 'err');
       });
   }
 })();
