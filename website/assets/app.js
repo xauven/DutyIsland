@@ -2,6 +2,17 @@
 (function () {
   'use strict';
 
+  // 界面预览里的实时时钟：一个真实的小细节
+  var clock = document.getElementById('demoClock');
+  if (clock) {
+    function tick() {
+      var d = new Date();
+      clock.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+    tick();
+    setInterval(tick, 15000);
+  }
+
   // 导航栏滚动样式
   var nav = document.getElementById('nav');
   function onScroll() {

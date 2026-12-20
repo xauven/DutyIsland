@@ -341,6 +341,45 @@ public class SettingsViewModel : INotifyPropertyChanged
     }
 
     /// <summary>自动保存：任何设置变更立即写入配置文件并刷新灵动岛</summary>
+    /// <summary>云端拉取后重新把配置加载到界面（抑制自动保存，避免回写覆盖）</summary>
+    public void ReloadFromConfig()
+    {
+        _suppressAutoSave = true;
+        try
+        {
+            var cfg = _config.Config;
+            ClassName = cfg.ClassName;
+            Mode = cfg.Mode;
+            StudentsPerDay = cfg.StudentsPerDay;
+            StartDate = DateTime.TryParse(cfg.StartDate, out var sd) ? sd : DateTime.Today;
+            SkipWeekend = cfg.SkipWeekend;
+            Theme = cfg.Theme;
+            AccentColor = cfg.AccentColor;
+            ShowCountdown = cfg.ShowCountdown;
+            CountdownTitle = cfg.CountdownTitle;
+            CountdownDate = DateTime.TryParse(cfg.CountdownDate, out var cd) ? cd : DateTime.Today.AddMonths(1);
+            ShowWeather = cfg.ShowWeather;
+            WeatherAutoLocate = cfg.WeatherAutoLocate;
+            WeatherCity = cfg.WeatherCity;
+            ReminderEnabled = cfg.ReminderEnabled;
+            ReminderTime = cfg.ReminderTime;
+            ReminderDuration = cfg.ReminderDuration;
+            AnimationsEnabled = cfg.AnimationsEnabled;
+            UseGroups = cfg.UseGroups;
+
+            Students.Clear();
+            foreach (var s in cfg.Students) Students.Add(s);
+            Tasks.Clear();
+            foreach (var t in cfg.Tasks) Tasks.Add(t);
+            Groups.Clear();
+            foreach (var g in cfg.Groups) Groups.Add(g);
+        }
+        finally
+        {
+            _suppressAutoSave = false;
+        }
+    }
+
     private void AutoSave()
     {
         if (_suppressAutoSave) return;

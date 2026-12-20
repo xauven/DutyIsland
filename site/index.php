@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
+require __DIR__ . '/sync.php';
 ensureDirs();
+syncEnsureDirs();
 
 $path   = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/') ?: '/';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -21,6 +23,9 @@ $routes = [
     '/api/check'        => 'apiCheck',
     '/api/download'     => 'apiDownload',
     '/api/versions'     => 'apiVersions',
+    '/api/sync/ping'    => 'apiSyncPing',
+    '/api/sync/register'=> 'apiSyncRegister',
+    '/api/sync/login'   => 'apiSyncLogin',
     '/admin'            => 'adminPage',
     '/admin/login'      => 'adminLogin',
     '/admin/logout'     => 'adminLogout',
@@ -29,9 +34,22 @@ $routes = [
     '/admin/toggle'     => 'adminToggle',
 ];
 
+// 云同步接口统一处理 CORS 预检
+if ($method === 'OPTIONS' && str_starts_with($path, '/api/sync/')) { syncCors(); exit; }
+
+// 云同步配置：GET 拉取 / POST 上传（OPTIONS 预检由 syncCors 处理）
+if ($path === '/api/sync/config') {
+    if ($method === 'GET') apiSyncConfigGet();
+    elseif ($method === 'POST') apiSyncConfigPost();
+    elseif ($method === 'OPTIONS') { syncCors(); }
+    else { http_response_code(405); echo '405 Method Not Allowed'; }
+    exit;
+}
+
 if (isset($routes[$path])) {
     $fn = $routes[$path];
-    $needPost = in_array($path, ['/admin/login', '/admin/publish', '/admin/delete', '/admin/toggle'], true);
+    $needPost = in_array($path, ['/admin/login', '/admin/publish', '/admin/delete', '/admin/toggle',
+        '/api/sync/register', '/api/sync/login'], true);
     if ($needPost && $method !== 'POST') { http_response_code(405); echo '405 Method Not Allowed'; exit; }
     $fn();
     exit;

@@ -459,6 +459,8 @@
                                  Click="Nav_ReminderPage" />
                     <RadioButton Style="{StaticResource NavItem}" Content="外观" Tag="🎨" GroupName="Nav"
                                  Click="Nav_Appearance" />
+                    <RadioButton x:Name="NavSync" Style="{StaticResource NavItem}" Content="云同步" Tag="☁" GroupName="Nav"
+                                 Click="Nav_Sync" />
                 </StackPanel>
             </Border>
 
@@ -769,6 +771,80 @@
                                            Style="{StaticResource HintText}" Margin="0,12,0,0" />
                             </StackPanel>
                         </Border>
+                    </StackPanel>
+
+                    <!-- ===== 云同步 ===== -->
+                    <StackPanel x:Name="PageSync" Visibility="Collapsed">
+                        <TextBlock Text="云同步" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="用同一个账号，让电脑和手机的值日数据保持一致"
+                                   FontSize="12" Foreground="#A1A1A6" Margin="0,0,0,18" />
+
+                        <!-- 未登录：登录 / 注册 -->
+                        <Border Style="{StaticResource Card}" x:Name="SyncLoginCard">
+                            <StackPanel>
+                                <TextBlock Text="登录账号" FontSize="14" Foreground="#F5F5F7" FontWeight="SemiBold"
+                                           Margin="0,0,0,12" />
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Text="用户名" Style="{StaticResource FieldLabel}" />
+                                    <TextBox x:Name="SyncUserBox" Grid.Column="1" Style="{StaticResource InputBox}"
+                                             ToolTip="3-32 位字母、数字或下划线" />
+                                </Grid>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Text="密码" Style="{StaticResource FieldLabel}" />
+                                    <PasswordBox x:Name="SyncPassBox" Grid.Column="1" Height="34"
+                                                 Background="#2C2C2E" Foreground="#F5F5F7" CaretBrush="#5B8DEF"
+                                                 BorderThickness="1" BorderBrush="#3A3A3C" Padding="10,3"
+                                                 VerticalContentAlignment="Center" FontSize="12.5" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="SyncLoginBtn" Content="登录并同步" Style="{StaticResource PrimaryButton}"
+                                            Click="SyncLogin_Click" />
+                                    <Button x:Name="SyncRegisterBtn" Content="注册新账号" Style="{StaticResource PrimaryButton}"
+                                            Background="#3A3A3C" Margin="10,0,0,0" Click="SyncRegister_Click" />
+                                </StackPanel>
+                                <TextBlock x:Name="SyncHint" Text="" Style="{StaticResource HintText}" Margin="0,12,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 已登录：状态与操作 -->
+                        <Border Style="{StaticResource Card}" x:Name="SyncStatusCard" Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock Text="已连接云端" FontSize="14" Foreground="#62CDFF" FontWeight="SemiBold"
+                                           Margin="0,0,0,10" />
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Text="账号" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock x:Name="SyncUserLabel" Grid.Column="1" FontSize="13" Foreground="#F5F5F7"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Text="状态" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock x:Name="SyncStateLabel" Grid.Column="1" FontSize="13" Foreground="#A1A1A6"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="⇅ 立即同步" Style="{StaticResource PrimaryButton}" Click="SyncNow_Click" />
+                                    <Button Content="从云端重新拉取" Style="{StaticResource PrimaryButton}"
+                                            Background="#3A3A3C" Margin="10,0,0,0" Click="SyncPull_Click" />
+                                    <Button Content="退出登录" Style="{StaticResource PrimaryButton}"
+                                            Background="#3A3A3C" Margin="10,0,0,0" Click="SyncLogout_Click" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="📱 手机上使用" FontSize="13" Foreground="#F5F5F7" FontWeight="SemiBold"
+                                           Margin="0,0,0,8" />
+                                <TextBlock Text="手机浏览器打开 zr.xauven.top/m，登录同一个账号即可编辑值日数据；手机上的修改会自动同步回电脑。也可把该页面「添加到主屏幕」当 App 用。"
+                                           Style="{StaticResource HintText}" LineHeight="20" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="💡 任一端改动后会在数秒内自动同步。若两端同时修改，以最后上传的为准。"
+                                   Style="{StaticResource HintText}" />
                     </StackPanel>
 
                     <!-- ===== 外观 ===== -->

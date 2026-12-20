@@ -21,8 +21,14 @@ public partial class App : Application
     private static SettingsWindow? _settingsWindow;
     private static DispatcherTimer? _reminderTimer;
     private static DispatcherTimer? _weatherTimer;
+    private static DispatcherTimer? _syncTimer;
+    private static DispatcherTimer? _syncDebounceTimer;
+    private static SyncService? _syncService;
     private static string _lastReminderDate = string.Empty;
     private static bool _updateChecking;
+
+    /// <summary>供设置页「云同步」访问</summary>
+    public static SyncService? Sync => _syncService;
 
     // 单实例锁：禁止多开。名称加用户 SID 避免多用户会话互相干扰。
     private static Mutex? _instanceMutex;
@@ -52,6 +58,7 @@ public partial class App : Application
         _dutyService = new DutyService(_configService);
         _weatherService = new WeatherService();
         _weatherService.LoadCache();
+        _syncService = new SyncService(_configService);
 
         _islandWindow = new IslandWindow(_configService, _dutyService, _weatherService);
         _islandWindow.Show();
@@ -65,6 +72,7 @@ public partial class App : Application
         SetupTray();
         SetupReminder();
         SetupWeather();
+        SetupSync();
 
         if (e.Args.Contains("--settings"))
             OpenSettings();
@@ -112,6 +120,7 @@ public partial class App : Application
         menu.Items.Add(new ToolStripMenuItem("显示/隐藏灵动岛", null, (_, _) => ToggleIsland()));
         menu.Items.Add(new ToolStripMenuItem("立即提醒", null, (_, _) => ShowReminder()));
         menu.Items.Add(new ToolStripMenuItem("检查更新", null, (_, _) => _ = CheckForUpdatesAsync(true)));
+        menu.Items.Add(new ToolStripMenuItem("云同步...", null, (_, _) => OpenSettings(syncPage: true)));
         menu.Items.Add(new ToolStripMenuItem("设置...", null, (_, _) => OpenSettings()));
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(new ToolStripMenuItem("退出", null, (_, _) => ExitApp()));
@@ -136,6 +145,38 @@ public partial class App : Application
         // 自动定位模式不传城市；手动模式传城市名
         var city = cfg.WeatherAutoLocate ? null : cfg.WeatherCity;
         await _weatherService.RefreshAsync(city, cfg.WeatherAutoLocate);
+    }
+
+    /// <summary>
+    /// 云同步：已登录时每 10 秒轮询一次；本机配置变化后 2 秒防抖上传。
+    /// </summary>
+    private void SetupSync()
+    {
+        if (_syncService == null || _configService == null) return;
+
+        // 启动时立刻同步一次（登录状态下）
+        if (_syncService.IsLoggedIn)
+            _ = _syncService.PollOnceAsync();
+
+        _syncTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+        _syncTimer.Tick += (_, _) => _ = _syncService.PollOnceAsync();
+        _syncTimer.Start();
+
+        // 配置变化防抖上传：设置页每次自动保存都会触发 ConfigChanged
+        _syncDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        _syncDebounceTimer.Tick += (_, _) =>
+        {
+            _syncDebounceTimer!.Stop();
+            if (_syncService.IsLoggedIn) _ = _syncService.PushAsync();
+        };
+        _configService.ConfigChanged += () =>
+        {
+            if (_syncService.IsLoggedIn)
+            {
+                _syncDebounceTimer.Stop();
+                _syncDebounceTimer.Start();
+            }
+        };
     }
 
     /// <summary>定时提醒：每30秒检查一次是否到提醒时间</summary>
@@ -251,18 +292,19 @@ public partial class App : Application
         welcome.Activate();
     }
 
-    public static void OpenSettings()
+    public static void OpenSettings(bool syncPage = false)
     {
         lock (SettingsLock)
         {
             if (_settingsWindow == null)
             {
                 if (_configService == null) return;
-                _settingsWindow = new SettingsWindow(_configService, _weatherService!);
+                _settingsWindow = new SettingsWindow(_configService, _weatherService!, _syncService);
                 _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             }
         }
 
+        if (syncPage) _settingsWindow.ShowSyncPage();
         if (!_settingsWindow.IsVisible)
             _settingsWindow.Show();
         _settingsWindow.Activate();
@@ -296,6 +338,8 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _syncTimer?.Stop();
+        _syncDebounceTimer?.Stop();
         _trayIcon?.Dispose();
         _instanceMutex?.Dispose();
         _instanceMutex = null;
